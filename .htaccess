@@ -1,0 +1,13 @@
+<IfModule mod_headers.c>
+  Header set Strict-Transport-Security "max-age=63072000; includeSubDomains" always
+  Header set X-Content-Type-Options "nosniff" always
+  Header set X-Frame-Options "DENY" always
+  Header set Referrer-Policy "strict-origin-when-cross-origin" always
+  Header set Permissions-Policy "camera=(), microphone=(), geolocation=()" always
+  Header set Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always
+</IfModule>
+
+# Bloque l'accès direct aux fichiers cachés (.git, .htaccess lui-même, etc.)
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
