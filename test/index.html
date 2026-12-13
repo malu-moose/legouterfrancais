@@ -122,21 +122,8 @@ header.site-header{
   border:1px solid rgba(31,51,41,0.06);
 }
 .waitlist-card h2{font-family:'Fraunces',serif;font-style:italic;font-weight:900;font-size:21px;margin:0 0 14px;}
-.form-row{margin-bottom:14px;}
-.form-row label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;}
-.form-row input[type="text"],
-.form-row input[type="email"],
-.form-row select{
-  width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid rgba(31,51,41,0.18);
-  font-family:'Jost',sans-serif;font-size:15px;background:var(--creme);color:var(--vert-sapin);
-}
-.form-row input:focus,.form-row select:focus{border-color:var(--or-deco);}
-.form-error{color:var(--rouge);font-size:12.5px;margin-top:5px;display:none;}
-.form-error.show{display:block;}
-.consent-row{display:flex;gap:10px;align-items:flex-start;margin:16px 0;}
-.consent-row input{margin-top:3px;flex:0 0 auto;}
-.consent-row label{font-size:13px;line-height:1.5;color:var(--vert-sapin-clair);}
-.consent-row a{color:var(--or-texte);font-weight:600;text-decoration:underline;}
+.brevo-iframe-wrap{width:100%;max-width:540px;margin:0 auto;}
+.brevo-iframe-wrap iframe{width:100%;border:none;display:block;min-height:305px;}
 .btn{
   display:inline-block;padding:14px 26px;border-radius:999px;
   font-size:15px;font-weight:700;text-decoration:none;border:none;cursor:pointer;
@@ -147,12 +134,6 @@ header.site-header{
 .btn:active{transform:scale(0.97);}
 .btn-block{width:100%;text-align:center;}
 .btn-ghost{background:var(--vert-sapin);color:var(--blanc);}
-/* honeypot */
-.hp-field{position:absolute;left:-9999px;top:-9999px;}
-
-.success-box{display:none;text-align:center;padding:10px 0;}
-.success-box.show{display:block;}
-.success-box h3{font-family:'Fraunces',serif;font-style:italic;font-weight:900;font-size:20px;margin:0 0 10px;}
 .share-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px;}
 .share-row button{
   border:1.5px solid rgba(31,51,41,0.15);background:var(--creme);color:var(--vert-sapin);
@@ -320,63 +301,18 @@ body.post-launch .js-post-launch{display:block;}
         <div>
           <div class="waitlist-card" id="waitlist-card">
             <h2 id="waitlist-heading">Sois prévenu·e en premier</h2>
-            <form id="waitlist-form" novalidate>
-              <div class="form-row">
-                <label for="f-prenom">Prénom</label>
-                <input type="text" id="f-prenom" name="PRENOM" required autocomplete="given-name">
-                <div class="form-error" id="err-prenom">Dis-nous comment t'appeler.</div>
-              </div>
-              <div class="form-row">
-                <label for="f-email">Courriel</label>
-                <input type="email" id="f-email" name="EMAIL" required autocomplete="email">
-                <div class="form-error" id="err-email">Il nous faut un courriel valide.</div>
-              </div>
-              <div class="form-row">
-                <label for="f-quartier">Quartier <span style="font-weight:400;color:var(--vert-sapin-clair);">(facultatif)</span></label>
-                <select id="f-quartier" name="QUARTIER">
-                  <option value="">Choisis ton quartier</option>
-                  <option>Limoilou</option>
-                  <option>Saint-Roch</option>
-                  <option>Saint-Sauveur</option>
-                  <option>Montcalm</option>
-                  <option>Saint-Jean-Baptiste</option>
-                  <option>Sillery</option>
-                  <option>Sainte-Foy</option>
-                  <option>Charlesbourg</option>
-                  <option>Beauport</option>
-                  <option>Lévis</option>
-                  <option>Autre</option>
-                </select>
-              </div>
 
-              <!-- honeypot anti-spam : un humain ne doit jamais remplir ce champ -->
-              <div class="hp-field" aria-hidden="true">
-                <label for="f-website">Laisse ce champ vide</label>
-                <input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off">
-              </div>
+            <div class="brevo-iframe-wrap">
+              <iframe width="540" height="305" src="https://0f2c2151.sibforms.com/v2/serve/MUIFAFk8GANiKFEl0XYewkpnesk_QH7FmXSvswk3GKFXBE_KaJgq4kSnXuCV7B7C9sMpTU4t7SPlmyrSJLjnB8IRPAstdj0-KLI0lbbG7hM1HFZJm0JnbDC1DnFHSKRd8qQuG9xcw4m0SLSa5jcro1buL9KXrmCuNfRcXyV4F3NxEWdKafothum8jKtX7N2ygyhAyyeBt7EZzQlV_w==" frameborder="0" scrolling="auto" allowfullscreen title="Formulaire d'inscription à la liste d'attente"></iframe>
+            </div>
 
-              <div class="consent-row">
-                <input type="checkbox" id="f-consent" name="consent" required>
-                <label for="f-consent">J'accepte de recevoir l'infolettre du Goûter Français (ouverture des commandes, menu de la semaine). Je peux me désabonner en un clic. Voir notre <a href="confidentialite/">politique de confidentialité</a>.</label>
-              </div>
-              <div class="form-error" id="err-consent">Il faut cocher la case pour t'inscrire.</div>
+            <p class="waitlist-note js-pre-launch">Les 12 premières commandes reçoivent un 7<sup>e</sup> cookie. Les inscrits reçoivent le lien avant tout le monde.</p>
 
-              <input type="hidden" name="SOURCE" id="f-source" value="">
-
-              <button type="submit" class="btn btn-block" id="waitlist-submit">Je veux goûter en premier</button>
-              <p class="waitlist-note js-pre-launch">Les 12 premières commandes reçoivent un 7<sup>e</sup> cookie. Les inscrits reçoivent le lien avant tout le monde.</p>
-            </form>
-
-            <div class="success-box" id="success-box">
-              <h3 id="success-title">C'est noté !</h3>
-              <p class="js-pre-launch">Vérifie ta boîte courriel pour confirmer ton inscription. On t'écrit le vendredi 1er janvier à 10 h, avant tout le monde.</p>
-              <p class="js-post-launch">Vérifie ta boîte courriel pour confirmer ton inscription au cookie de la semaine.</p>
-              <div class="share-row">
-                <button type="button" id="share-copy">Copier le lien</button>
-                <button type="button" id="share-fb">Facebook</button>
-                <button type="button" id="share-messenger">Messenger</button>
-                <button type="button" id="share-sms">SMS</button>
-              </div>
+            <div class="share-row" style="margin-top:18px;">
+              <button type="button" id="share-copy">Copier le lien</button>
+              <button type="button" id="share-fb">Facebook</button>
+              <button type="button" id="share-messenger">Messenger</button>
+              <button type="button" id="share-sms">SMS</button>
             </div>
           </div>
         </div>
@@ -768,90 +704,13 @@ setInterval(renderCountdown, 30000);
 
 /* ============================================================
    FORMULAIRE LISTE D'ATTENTE
-   Branché sur un formulaire HÉBERGÉ Brevo — jamais de clé API
-   côté navigateur. [À COMPLÉTER] : remplacer BREVO_FORM_ACTION_URL
-   par l'URL d'action fournie par Brevo pour ce formulaire (double
-   opt-in). Voir le récapitulatif livré séparément pour la liste
-   exacte des réglages à faire dans Brevo.
+   Formulaire hébergé Brevo intégré en iframe (double opt-in géré
+   entièrement par Brevo, aucune clé API côté navigateur). L'iframe
+   étant d'un autre domaine, on ne peut pas détecter la soumission
+   depuis cette page : les boutons de partage restent donc toujours
+   visibles sous le formulaire plutôt que de n'apparaître qu'après
+   inscription.
 ============================================================ */
-const BREVO_FORM_ACTION_URL = "https://REMPLACER.brevo.com/FORM_ID"; // [À COMPLÉTER]
-
-const form = document.getElementById("waitlist-form");
-const successBox = document.getElementById("success-box");
-
-// Capture l'UTM source de l'URL pour l'attribut SOURCE
-(function(){
-  const params = new URLSearchParams(window.location.search);
-  document.getElementById("f-source").value = params.get("utm_source") || "site";
-})();
-
-function showError(id, show){
-  const el = document.getElementById(id);
-  if (el) el.classList.toggle("show", show);
-}
-
-form.addEventListener("submit", function(e){
-  e.preventDefault();
-
-  // Honeypot : si rempli, on fait semblant que ça a marché sans rien envoyer
-  const hp = document.getElementById("f-website").value;
-
-  const prenom = document.getElementById("f-prenom").value.trim();
-  const email = document.getElementById("f-email").value.trim();
-  const consent = document.getElementById("f-consent").checked;
-
-  let valid = true;
-  showError("err-prenom", !prenom); if (!prenom) valid = false;
-  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  showError("err-email", !emailOk); if (!emailOk) valid = false;
-  showError("err-consent", !consent); if (!consent) valid = false;
-
-  if (!valid) return;
-
-  if (hp){
-    // Probable bot : on affiche le succès sans soumettre à Brevo
-    revealSuccess(prenom);
-    return;
-  }
-
-  // Soumission vers le formulaire hébergé Brevo, via un iframe caché
-  // pour ne pas quitter la page (le vrai double opt-in est géré par Brevo).
-  submitToBrevo();
-  revealSuccess(prenom);
-  track("inscription_envoyee");
-});
-
-function submitToBrevo(){
-  let iframe = document.getElementById("brevo-target");
-  if (!iframe){
-    iframe = document.createElement("iframe");
-    iframe.name = "brevo-target";
-    iframe.id = "brevo-target";
-    iframe.style.display = "none";
-    document.body.appendChild(iframe);
-  }
-  const tempForm = document.createElement("form");
-  tempForm.action = BREVO_FORM_ACTION_URL;
-  tempForm.method = "POST";
-  tempForm.target = "brevo-target";
-  ["PRENOM","EMAIL","QUARTIER","SOURCE"].forEach(name => {
-    const input = form.querySelector(`[name="${name}"]`);
-    if (input && input.value){
-      const hidden = document.createElement("input");
-      hidden.type = "hidden"; hidden.name = name; hidden.value = input.value;
-      tempForm.appendChild(hidden);
-    }
-  });
-  document.body.appendChild(tempForm);
-  tempForm.submit();
-  tempForm.remove();
-}
-
-function revealSuccess(prenom){
-  document.getElementById("success-title").textContent = prenom ? `C'est noté, ${prenom} !` : "C'est noté !";
-  form.style.display = "none";
-  successBox.classList.add("show");
-}
 
 /* Boutons de partage */
 const shareUrl = () => {
