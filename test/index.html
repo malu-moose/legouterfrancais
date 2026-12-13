@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le Goûter Français | Cookies artisanaux à Québec</title>
-<meta name="description" content="Gros cookies de 100 g faits à la main et cuits à la commande à Québec. Boîte de 6 à 27 $, prête en 48 h, cueillette ou livraison. Ouverture le 1er janvier.">
+<meta name="description" content="Gros cookies de 100 g faits à la main et cuits à la commande à Québec. Boîte de 6 dès 27 $, prête en 48 h, cueillette ou livraison. Ouverture le 1er janvier.">
 <meta name="theme-color" content="#1F3329">
 
 <!-- Page de TEST : ne pas indexer tant qu'elle n'est pas promue en page d'accueil -->
@@ -201,8 +201,14 @@ section{padding:56px 0;}
   margin-top:28px;background:var(--vert-sapin);color:var(--blanc);border-radius:18px;
   padding:26px;text-align:center;
 }
-.box-banner .big{font-family:'Fraunces',serif;font-style:italic;font-weight:900;font-size:24px;}
+.box-banner .big{font-family:'Fraunces',serif;font-style:italic;font-weight:900;font-size:24px;margin-bottom:18px;}
 .box-banner .small{font-size:13px;opacity:0.75;margin-top:4px;}
+.box-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:460px;margin:0 auto;}
+@media (max-width:480px){ .box-grid{grid-template-columns:1fr;} }
+.box-option{background:rgba(255,255,255,0.08);border-radius:12px;padding:16px;}
+.box-option .label{font-size:12px;text-transform:uppercase;letter-spacing:0.06em;opacity:0.75;margin-bottom:6px;}
+.box-option .price{font-family:'Fraunces',serif;font-style:italic;font-weight:900;font-size:19px;}
+.box-option .note{font-size:12px;opacity:0.7;margin-top:3px;}
 .vote-note{text-align:center;font-size:13.5px;color:var(--vert-sapin-clair);margin-top:18px;}
 
 /* About */
@@ -462,8 +468,31 @@ body.post-launch .js-post-launch{display:block;}
       </ul>
 
       <div class="box-banner">
-        <div class="big">La boîte de 6 au choix : 27 $</div>
-        <div class="small">au lieu de 30 à 36 $ à l'unité</div>
+        <!-- [À VALIDER] prix provisoires, à confirmer juste avant l'ouverture -->
+        <div class="big">Nos boîtes</div>
+        <div class="box-grid">
+          <div class="box-option">
+            <div class="label">Boîte de 6 — multi-saveurs</div>
+            <div class="price">29 $</div>
+            <div class="note">6 saveurs au choix</div>
+          </div>
+          <div class="box-option">
+            <div class="label">Boîte de 6 — une seule saveur</div>
+            <div class="price">27 $ à 32,40 $</div>
+            <div class="note">selon la saveur choisie</div>
+          </div>
+          <div class="box-option">
+            <div class="label">Boîte de 12 — multi-saveurs</div>
+            <div class="price">55 $</div>
+            <div class="note">12 saveurs au choix</div>
+          </div>
+          <div class="box-option">
+            <div class="label">Boîte de 12 — une seule saveur</div>
+            <div class="price">51 $ à 61,20 $</div>
+            <div class="note">selon la saveur choisie</div>
+          </div>
+        </div>
+        <div class="small" style="margin-top:16px;">au lieu de 30 à 36 $ à l'unité à cette quantité</div>
       </div>
 
       <p class="vote-note">Chaque lundi, on met un cookie en avant sur Instagram. Les abonnés votent pour le suivant.</p>
