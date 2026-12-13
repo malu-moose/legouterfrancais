@@ -187,16 +187,41 @@ section{padding:56px 0;}
 .step p{font-size:14.5px;color:var(--vert-sapin-clair);margin:0;}
 
 /* Cookie grid */
+/* ---------- Cartes retournables (identiques à /apercu/) ---------- */
 .cookie-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;list-style:none;margin:0;padding:0;}
 @media (max-width:760px){ .cookie-grid{grid-template-columns:1fr 1fr;} }
-.cookie-card{border-radius:18px;overflow:hidden;background:var(--blanc);box-shadow:0 2px 10px rgba(31,51,41,0.06);}
-.cookie-photo{aspect-ratio:1/1;}
-.cookie-photo img{width:100%;height:100%;object-fit:cover;}
-.cookie-info{padding:14px 14px 16px;}
-.cookie-info h3{font-size:15px;margin:0 0 4px;font-family:'Fraunces',serif;font-style:italic;font-weight:900;}
-.cookie-info p{font-size:12.5px;color:var(--vert-sapin-clair);margin:0 0 8px;min-height:2.6em;}
-.cookie-price{font-weight:700;font-size:14.5px;color:var(--or-texte);}
-.cookie-box-price{font-size:11.5px;color:var(--vert-sapin-clair);margin-top:2px;}
+.photo-card{position:relative;aspect-ratio:4/5;perspective:1200px;}
+.photo-flip{
+  position:relative;width:100%;height:100%;cursor:pointer;
+  transition:transform .6s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;
+}
+.photo-card.flipped .photo-flip{transform:rotateY(180deg);}
+.photo-face{position:absolute;inset:0;border-radius:18px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;}
+.photo-front{
+  background:linear-gradient(rgba(31,51,41,0.03),rgba(31,51,41,0.03)),var(--creme);
+  background-size:cover;background-position:center;
+  display:flex;align-items:flex-end;
+}
+.photo-caption{
+  position:relative;width:100%;padding:12px 16px;
+  background:var(--vert-sapin);color:var(--blanc);font-size:14px;font-weight:500;
+  text-align:center;border-radius:0 0 18px 18px;
+}
+.photo-caption .flip-hint{
+  display:block;font-size:10px;font-weight:400;color:rgba(255,255,255,0.55);margin-top:6px;
+  text-transform:uppercase;letter-spacing:0.06em;
+}
+.photo-back{
+  transform:rotateY(180deg);
+  background:var(--vert-sapin);color:var(--creme);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:20px 16px;
+  border:1.5px solid rgba(201,169,110,0.55);
+}
+.photo-back h3{font-family:'Fraunces',serif;font-style:italic;font-weight:900;font-size:17px;color:var(--blanc);margin:0;}
+.photo-back p{font-size:12.5px;line-height:1.5;color:rgba(247,241,230,0.8);margin:10px 0 0;}
+.photo-back .back-price{margin-top:14px;font-weight:700;font-size:20px;color:var(--or-deco);}
+.photo-back .back-box-price{margin-top:4px;font-size:12px;color:rgba(247,241,230,0.65);}
 
 .box-banner{
   margin-top:28px;background:var(--vert-sapin);color:var(--blanc);border-radius:18px;
@@ -394,85 +419,121 @@ body.post-launch .js-post-launch{display:block;}
         <h2>Nos 9 saveurs</h2>
       </div>
       <ul class="cookie-grid">
-        <li class="cookie-card">
-          <div class="cookie-photo"><img src="images/cookie-original.webp" alt="Cookie L'Authentique, pépites de chocolat noir" loading="lazy" width="800" height="1000"></div>
-          <div class="cookie-info">
-            <h3>L'Authentique</h3>
-            <p><!-- [À VALIDER] -->Le cookie aux pépites de chocolat, 110 g.</p>
-            <div class="cookie-price">5,00 $</div>
-            <div class="cookie-box-price">Boîte de 6 : 27 $</div>
+        <li class="photo-card">
+          <div class="photo-flip">
+            <div class="photo-face photo-front" style="background-image:url('images/cookie-original.webp');">
+              <div class="photo-caption"><span>L'Authentique</span><span class="flip-hint">Touche pour voir la composition</span></div>
+            </div>
+            <div class="photo-face photo-back">
+              <h3>L'Authentique</h3>
+              <p><!-- [À VALIDER] -->Pépites de chocolat noir, simple et généreux, 110 g.</p>
+              <div class="back-price">5,00 $</div>
+              <div class="back-box-price">Boîte de 6 : 27 $</div>
+            </div>
           </div>
         </li>
-        <li class="cookie-card">
-          <div class="cookie-photo"><img src="images/cookie-troischoco.webp" alt="Cookie Triple Choco, trois chocolats" loading="lazy" width="800" height="1000"></div>
-          <div class="cookie-info">
-            <h3>Triple Choco</h3>
-            <p><!-- [À VALIDER] -->Trois chocolats, pour les vrais.</p>
-            <div class="cookie-price">5,00 $</div>
-            <div class="cookie-box-price">Boîte de 6 : 27 $</div>
+        <li class="photo-card">
+          <div class="photo-flip">
+            <div class="photo-face photo-front" style="background-image:url('images/cookie-troischoco.webp');">
+              <div class="photo-caption"><span>Triple Choco</span><span class="flip-hint">Touche pour voir la composition</span></div>
+            </div>
+            <div class="photo-face photo-back">
+              <h3>Triple Choco</h3>
+              <p><!-- [À VALIDER] -->Pépites de chocolat noir, au lait et blanc, pour les vrais.</p>
+              <div class="back-price">5,00 $</div>
+              <div class="back-box-price">Boîte de 6 : 27 $</div>
+            </div>
           </div>
         </li>
-        <li class="cookie-card">
-          <div class="cookie-photo"><img src="images/cookie-smores.webp" alt="Cookie Feu de Camp, chocolat et guimauve grillée" loading="lazy" width="800" height="1000"></div>
-          <div class="cookie-info">
-            <h3>Feu de Camp</h3>
-            <p><!-- [À VALIDER] -->Chocolat et guimauve grillée.</p>
-            <div class="cookie-price">5,00 $</div>
-            <div class="cookie-box-price">Boîte de 6 : 27 $</div>
+        <li class="photo-card">
+          <div class="photo-flip">
+            <div class="photo-face photo-front" style="background-image:url('images/cookie-smores.webp');">
+              <div class="photo-caption"><span>Feu de Camp</span><span class="flip-hint">Touche pour voir la composition</span></div>
+            </div>
+            <div class="photo-face photo-back">
+              <h3>Feu de Camp</h3>
+              <p><!-- [À VALIDER] -->Pépites de chocolat, biscuit Graham, mini guimauve grillée.</p>
+              <div class="back-price">5,00 $</div>
+              <div class="back-box-price">Boîte de 6 : 27 $</div>
+            </div>
           </div>
         </li>
-        <li class="cookie-card">
-          <div class="cookie-photo"><img src="images/cookie-brookie.webp" alt="Cookie Brookie, moitié brownie moitié cookie" loading="lazy" width="800" height="1000"></div>
-          <div class="cookie-info">
-            <h3>Brookie</h3>
-            <p><!-- [À VALIDER] -->Moitié brownie, moitié cookie.</p>
-            <div class="cookie-price">5,50 $</div>
-            <div class="cookie-box-price">Boîte de 6 : 29,70 $</div>
+        <li class="photo-card">
+          <div class="photo-flip">
+            <div class="photo-face photo-front" style="background-image:url('images/cookie-brookie.webp');">
+              <div class="photo-caption"><span>Brookie</span><span class="flip-hint">Touche pour voir la composition</span></div>
+            </div>
+            <div class="photo-face photo-back">
+              <h3>Brookie</h3>
+              <p><!-- [À VALIDER] -->Pépites de chocolat au lait, cœur de brownie fait maison.</p>
+              <div class="back-price">5,50 $</div>
+              <div class="back-box-price">Boîte de 6 : 29,70 $</div>
+            </div>
           </div>
         </li>
-        <li class="cookie-card">
-          <div class="cookie-photo"><img src="images/cookie-framboise.webp" alt="Cookie Framboise, framboise et chocolat blanc" loading="lazy" width="800" height="1000"></div>
-          <div class="cookie-info">
-            <h3>Framboise</h3>
-            <p><!-- [À VALIDER] -->Framboise et chocolat blanc.</p>
-            <div class="cookie-price">5,50 $</div>
-            <div class="cookie-box-price">Boîte de 6 : 29,70 $</div>
+        <li class="photo-card">
+          <div class="photo-flip">
+            <div class="photo-face photo-front" style="background-image:url('images/cookie-framboise.webp');">
+              <div class="photo-caption"><span>Framboise</span><span class="flip-hint">Touche pour voir la composition</span></div>
+            </div>
+            <div class="photo-face photo-back">
+              <h3>Framboise</h3>
+              <p><!-- [À VALIDER] -->Pépites de chocolat blanc, cœur de confiture framboise.</p>
+              <div class="back-price">5,50 $</div>
+              <div class="back-box-price">Boîte de 6 : 29,70 $</div>
+            </div>
           </div>
         </li>
-        <li class="cookie-card">
-          <div class="cookie-photo"><img src="images/cookie-nutella.webp" alt="Cookie Noisette Cacahuète" loading="lazy" width="800" height="1000"></div>
-          <div class="cookie-info">
-            <h3>Noisette Cacahuète <!-- [À VALIDER] nom provisoire --></h3>
-            <p><!-- [À VALIDER] -->Crème de noisette et beurre d'arachide.</p>
-            <div class="cookie-price">5,50 $</div>
-            <div class="cookie-box-price">Boîte de 6 : 29,70 $</div>
+        <li class="photo-card">
+          <div class="photo-flip">
+            <div class="photo-face photo-front" style="background-image:url('images/cookie-nutella.webp');">
+              <div class="photo-caption"><span>Noisette Cacahuète <!-- [À VALIDER] nom provisoire --></span><span class="flip-hint">Touche pour voir la composition</span></div>
+            </div>
+            <div class="photo-face photo-back">
+              <h3>Noisette Cacahuète</h3>
+              <p><!-- [À VALIDER] -->Pépites de chocolat au lait, cœur de crème de noisette et beurre d'arachide.</p>
+              <div class="back-price">5,50 $</div>
+              <div class="back-box-price">Boîte de 6 : 29,70 $</div>
+            </div>
           </div>
         </li>
-        <li class="cookie-card">
-          <div class="cookie-photo"><img src="images/cookie-biscoff.webp" alt="Cookie Spéculoos" loading="lazy" width="800" height="1000"></div>
-          <div class="cookie-info">
-            <h3>Spéculoos <!-- [À VALIDER] nom provisoire --></h3>
-            <p><!-- [À VALIDER] -->Pâte et biscuit de spéculoos.</p>
-            <div class="cookie-price">5,50 $</div>
-            <div class="cookie-box-price">Boîte de 6 : 29,70 $</div>
+        <li class="photo-card">
+          <div class="photo-flip">
+            <div class="photo-face photo-front" style="background-image:url('images/cookie-biscoff.webp');">
+              <div class="photo-caption"><span>Spéculoos <!-- [À VALIDER] nom provisoire --></span><span class="flip-hint">Touche pour voir la composition</span></div>
+            </div>
+            <div class="photo-face photo-back">
+              <h3>Spéculoos</h3>
+              <p><!-- [À VALIDER] -->Pépites de chocolat au lait, cœur de pâte de spéculoos.</p>
+              <div class="back-price">5,50 $</div>
+              <div class="back-box-price">Boîte de 6 : 29,70 $</div>
+            </div>
           </div>
         </li>
-        <li class="cookie-card">
-          <div class="cookie-photo"><img src="images/cookie-cabane.webp" alt="Cookie Cabane, sirop d'érable" loading="lazy" width="800" height="1000"></div>
-          <div class="cookie-info">
-            <h3>Cabane</h3>
-            <p><!-- [À VALIDER] -->Sirop d'érable, l'hommage à Québec.</p>
-            <div class="cookie-price">6,00 $</div>
-            <div class="cookie-box-price">Boîte de 6 : 32,40 $</div>
+        <li class="photo-card">
+          <div class="photo-flip">
+            <div class="photo-face photo-front" style="background-image:url('images/cookie-cabane.webp');">
+              <div class="photo-caption"><span>Cabane</span><span class="flip-hint">Touche pour voir la composition</span></div>
+            </div>
+            <div class="photo-face photo-back">
+              <h3>Cabane</h3>
+              <p><!-- [À VALIDER] -->Sucre d'érable, pacanes torréfiées et pépites d'érable.</p>
+              <div class="back-price">6,00 $</div>
+              <div class="back-box-price">Boîte de 6 : 32,40 $</div>
+            </div>
           </div>
         </li>
-        <li class="cookie-card">
-          <div class="cookie-photo"><img src="images/cookie-bueno.webp" alt="Cookie Noisette Gaufrette" loading="lazy" width="800" height="1000"></div>
-          <div class="cookie-info">
-            <h3>Noisette Gaufrette <!-- [À VALIDER] nom provisoire --></h3>
-            <p><!-- [À VALIDER] -->Gaufrette croustillante et crème de noisette.</p>
-            <div class="cookie-price">6,00 $</div>
-            <div class="cookie-box-price">Boîte de 6 : 32,40 $</div>
+        <li class="photo-card">
+          <div class="photo-flip">
+            <div class="photo-face photo-front" style="background-image:url('images/cookie-bueno.webp');">
+              <div class="photo-caption"><span>Noisette Gaufrette <!-- [À VALIDER] nom provisoire --></span><span class="flip-hint">Touche pour voir la composition</span></div>
+            </div>
+            <div class="photo-face photo-back">
+              <h3>Noisette Gaufrette</h3>
+              <p><!-- [À VALIDER] -->Pépites de chocolat au lait et blanc, cœur de crème de noisette, gaufrette croustillante.</p>
+              <div class="back-price">6,00 $</div>
+              <div class="back-box-price">Boîte de 6 : 32,40 $</div>
+            </div>
           </div>
         </li>
       </ul>
@@ -813,6 +874,13 @@ document.getElementById("share-messenger").addEventListener("click", () => {
 document.getElementById("share-sms").addEventListener("click", () => {
   window.location.href = "sms:?body=" + encodeURIComponent("Le Goûter Français arrive à Québec ! " + shareUrl());
   track("partage_clic");
+});
+
+/* ============================================================
+   CARTES COOKIES (retournement au clic)
+============================================================ */
+document.querySelectorAll(".photo-card").forEach((card) => {
+  card.addEventListener("click", () => card.classList.toggle("flipped"));
 });
 
 /* ============================================================
