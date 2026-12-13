@@ -134,11 +134,6 @@ header.site-header{
 .btn:active{transform:scale(0.97);}
 .btn-block{width:100%;text-align:center;}
 .btn-ghost{background:var(--vert-sapin);color:var(--blanc);}
-.share-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px;}
-.share-row button{
-  border:1.5px solid rgba(31,51,41,0.15);background:var(--creme);color:var(--vert-sapin);
-  border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Jost',sans-serif;
-}
 
 /* ---------- Sticky mobile CTA ---------- */
 .mobile-sticky-cta{
@@ -307,13 +302,6 @@ body.post-launch .js-post-launch{display:block;}
             </div>
 
             <p class="waitlist-note js-pre-launch">Les 12 premières commandes reçoivent un 7<sup>e</sup> cookie. Les inscrits reçoivent le lien avant tout le monde.</p>
-
-            <div class="share-row" style="margin-top:18px;">
-              <button type="button" id="share-copy">Copier le lien</button>
-              <button type="button" id="share-fb">Facebook</button>
-              <button type="button" id="share-messenger">Messenger</button>
-              <button type="button" id="share-sms">SMS</button>
-            </div>
           </div>
         </div>
       </div>
@@ -711,29 +699,6 @@ setInterval(renderCountdown, 30000);
    visibles sous le formulaire plutôt que de n'apparaître qu'après
    inscription.
 ============================================================ */
-
-/* Boutons de partage */
-const shareUrl = () => {
-  const url = new URL(window.location.href);
-  url.searchParams.set("utm_source", "partage");
-  return url.toString();
-};
-document.getElementById("share-copy").addEventListener("click", () => {
-  navigator.clipboard && navigator.clipboard.writeText(shareUrl());
-  track("partage_clic");
-});
-document.getElementById("share-fb").addEventListener("click", () => {
-  window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(shareUrl()), "_blank");
-  track("partage_clic");
-});
-document.getElementById("share-messenger").addEventListener("click", () => {
-  window.open("fb-messenger://share/?link=" + encodeURIComponent(shareUrl()), "_blank");
-  track("partage_clic");
-});
-document.getElementById("share-sms").addEventListener("click", () => {
-  window.location.href = "sms:?body=" + encodeURIComponent("Le Goûter Français arrive à Québec ! " + shareUrl());
-  track("partage_clic");
-});
 
 /* ============================================================
    CARTES COOKIES (retournement au clic)
