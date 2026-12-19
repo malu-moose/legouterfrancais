@@ -1,3 +1,5 @@
 User-agent: *
 Disallow: /apercu/
 Disallow: /test/
+
+Sitemap: https://legouterfrancais.com/sitemap.xml
