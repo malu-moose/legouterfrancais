@@ -7,7 +7,6 @@
 <meta name="description" content="Gros cookies de 100 g faits à la main et cuits à la commande à Québec. Boîte de 6 dès 30 $ avec un 7e cookie offert, prête en 48 h, cueillette ou livraison. Ouverture le 1er janvier.">
 <meta name="theme-color" content="#1F3329">
 
-
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F3329'/%3E%3Ctext x='32' y='42' font-family='Georgia, serif' font-style='italic' font-size='34' fill='%23C9A96E' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
 
 <meta property="og:type" content="website">
@@ -23,8 +22,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@1,900&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-<link rel="preload" as="image" href="images/hero-placeholder.webp" fetchpriority="high">
 
 <style>
 :root{
@@ -58,7 +55,7 @@ a{color:inherit;}
 }
 
 /* ---------- Tricolor ---------- */
-.tricolor-bar{width:110px;height:3px;display:flex;border-radius:2px;overflow:hidden;margin:10px 0 0;}
+.tricolor-bar{width:110px;height:3px;display:flex;border-radius:2px;overflow:hidden;margin:10px auto 0;}
 .tricolor-bar span{flex:1;}
 .tricolor-bar .b{background:var(--bleu);}
 .tricolor-bar .w{background:var(--blanc);}
@@ -73,52 +70,68 @@ header.site-header{
   padding:16px 0;
 }
 .header-inner{display:flex;align-items:center;justify-content:space-between;}
-.brand{display:flex;flex-direction:column;text-decoration:none;}
+.brand{display:flex;flex-direction:column;align-items:flex-start;text-decoration:none;}
 .brand-name{
   font-family:'Fraunces',serif;font-style:italic;font-weight:900;
   font-size:22px;color:var(--vert-sapin);
 }
+.brand .tricolor-bar{width:48px;margin:4px 0 0;}
 .header-right{display:flex;align-items:center;gap:22px;}
-.nav-link{font-size:14px;font-weight:600;text-decoration:none;color:var(--vert-sapin);}
-.icon-link{display:flex;align-items:center;justify-content:center;width:36px;height:36px;color:var(--vert-sapin);}
-.icon-link svg{width:20px;height:20px;}
-@media (max-width:700px){ .nav-link{display:none;} }
+.nav-links{display:flex;gap:26px;list-style:none;margin:0;padding:0;align-items:center;}
+.nav-link{font-size:14px;font-weight:600;text-decoration:none;color:var(--vert-sapin);opacity:0.8;}
+.nav-link:hover{opacity:1;}
+.nav-cta{
+  font-size:13.5px;font-weight:700;
+  background:var(--vert-sapin);color:var(--blanc)!important;
+  padding:9px 18px;border-radius:999px;opacity:1!important;
+}
+@media (max-width:760px){ .nav-links li:not(.nav-cta-item){display:none;} }
+
+/* ---------- Language switch ---------- */
+.lang-switch{position:relative;}
+.lang-btn{
+  display:flex;align-items:center;justify-content:center;
+  width:36px;height:36px;border-radius:50%;
+  border:1.5px solid rgba(31,51,41,0.15);
+  background:transparent;cursor:pointer;color:var(--vert-sapin);
+  transition:background .15s ease;
+}
+.lang-btn:hover{background:rgba(31,51,41,0.06);}
+.lang-btn svg{width:18px;height:18px;}
+.lang-menu{
+  position:absolute;top:calc(100% + 8px);right:0;
+  background:var(--blanc);
+  border:1px solid rgba(31,51,41,0.1);
+  border-radius:12px;
+  box-shadow:0 8px 24px rgba(31,51,41,0.12);
+  padding:6px;min-width:130px;
+  display:none;flex-direction:column;gap:2px;
+  z-index:60;
+}
+.lang-menu.open{display:flex;}
+.lang-menu button{
+  border:none;background:none;text-align:left;
+  padding:9px 12px;border-radius:8px;
+  font-size:14px;font-family:'Jost',sans-serif;color:var(--vert-sapin);
+  cursor:pointer;
+}
+.lang-menu button:hover{background:var(--creme);}
+.lang-menu button.active{font-weight:600;color:var(--or-texte);background:rgba(201,169,110,0.15);}
 
 /* ---------- Hero ---------- */
-.hero{padding:40px 0 48px;}
-.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;}
-@media (max-width:860px){ .hero-grid{grid-template-columns:1fr;gap:28px;} }
-.hero-photo-wrap{border-radius:24px;overflow:hidden;aspect-ratio:1/1;background:var(--vert-sapin-clair);}
-.hero-photo-wrap img{width:100%;height:100%;object-fit:cover;}
-.hero-copy h1{
+.hero{text-align:center;padding:72px 0 56px;}
+.hero h1{
   font-family:'Fraunces',serif;font-style:italic;font-weight:900;
-  font-size:clamp(32px,5vw,48px);
-  margin:0 0 16px;line-height:1.15;
+  font-size:clamp(36px,7vw,60px);
+  margin:0;letter-spacing:0.2px;
 }
-.hero-copy .subtitle{font-size:17px;color:var(--vert-sapin-clair);margin:0 0 20px;max-width:46ch;}
-
-.countdown-box{
-  background:var(--vert-sapin);color:var(--blanc);
-  border-radius:16px;padding:16px 20px;margin-bottom:24px;
-  font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;
+.hero .eyebrow{margin-top:20px;}
+.hero .tagline{
+  font-size:clamp(16px,2.4vw,20px);
+  color:var(--vert-sapin-clair);
+  margin-top:16px;font-weight:300;
 }
-.countdown-box .cd-label{opacity:0.75;font-weight:400;font-size:13px;}
-.countdown-box .cd-value{font-family:'Fraunces',serif;font-style:italic;font-size:18px;}
-
-.post-launch-cta{display:none;}
-.post-launch-cta .btn{display:inline-block;}
-
-
-/* ---------- Form ---------- */
-.waitlist-card{
-  background:var(--blanc);border-radius:20px;padding:26px;
-  box-shadow:0 4px 20px rgba(31,51,41,0.08);
-  border:1px solid rgba(31,51,41,0.06);
-}
-.waitlist-card h2{font-family:'Fraunces',serif;font-style:italic;font-weight:900;font-size:21px;margin:0 0 14px;}
-.brevo-iframe-wrap{width:100%;max-width:540px;margin:0 auto;}
-.brevo-iframe-wrap iframe{width:100%;border:none;display:block;min-height:305px;}
-.waitlist-note{font-size:13px;color:var(--vert-sapin-clair);margin-top:14px;text-align:center;}
+.hero-actions{margin-top:30px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
 .btn{
   display:inline-block;padding:14px 26px;border-radius:999px;
   font-size:15px;font-weight:700;text-decoration:none;border:none;cursor:pointer;
@@ -127,17 +140,7 @@ header.site-header{
   font-family:'Jost',sans-serif;
 }
 .btn:active{transform:scale(0.97);}
-.btn-block{width:100%;text-align:center;}
-.btn-ghost{background:var(--vert-sapin);color:var(--blanc);}
-
-/* ---------- Sticky mobile CTA ---------- */
-.mobile-sticky-cta{
-  display:none;position:fixed;left:16px;right:16px;bottom:16px;z-index:60;
-}
-.mobile-sticky-cta .btn{width:100%;text-align:center;box-shadow:0 6px 20px rgba(31,51,41,0.25);}
-@media (max-width:700px){
-  .mobile-sticky-cta.visible{display:block;}
-}
+.btn-ghost{background:transparent;color:var(--vert-sapin);border:1.5px solid rgba(31,51,41,0.2);}
 
 /* ---------- Sections ---------- */
 section{padding:56px 0;}
@@ -215,6 +218,17 @@ section{padding:56px 0;}
 }
 .bureaux-card p{margin-top:8px;font-size:15px;color:var(--vert-sapin-clair);}
 
+/* Nous trouver */
+.find-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:720px;margin:0 auto;}
+@media (max-width:700px){ .find-grid{grid-template-columns:1fr;} }
+.find-card{
+  background:var(--blanc);border-radius:18px;padding:26px;
+  border:1px solid rgba(31,51,41,0.06);box-shadow:0 1px 3px rgba(31,51,41,0.06);
+  text-align:center;
+}
+.find-card h3{margin:0 0 8px;font-size:16.5px;font-weight:600;}
+.find-card p{margin:0;font-size:14.5px;color:var(--vert-sapin-clair);}
+
 /* FAQ */
 .faq-item{border-bottom:1px solid rgba(31,51,41,0.1);}
 .faq-q{
@@ -245,12 +259,6 @@ footer .brand-name{color:var(--blanc);}
 footer a{text-decoration:underline;}
 footer .foot-links{margin-top:14px;font-size:13px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap;}
 footer .copyright{margin-top:18px;font-size:12px;opacity:0.6;}
-
-/* State toggles driven by JS */
-.js-pre-launch{display:block;}
-.js-post-launch{display:none;}
-body.post-launch .js-pre-launch{display:none;}
-body.post-launch .js-post-launch{display:block;}
 </style>
 </head>
 <body>
@@ -262,48 +270,169 @@ body.post-launch .js-post-launch{display:block;}
       <span class="tricolor-bar"><span class="b"></span><span class="w"></span><span class="r"></span></span>
     </a>
     <div class="header-right">
-      <a class="nav-link" href="#cookies">Nos cookies</a>
-      <a class="icon-link" href="https://www.instagram.com/legouterfrancais" target="_blank" rel="noopener" aria-label="Instagram">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>
-      </a>
+      <ul class="nav-links">
+        <li><a class="nav-link" href="#cookies" data-i18n="nav.creations">Créations</a></li>
+        <li><a class="nav-link" href="#qui-on-est" data-i18n="nav.histoire">Notre histoire</a></li>
+        <li><a class="nav-link" href="#nous-trouver" data-i18n="nav.marche">Nous trouver</a></li>
+        <li class="nav-cta-item"><a class="nav-link nav-cta" href="mailto:contact@legouterfrancais.com" data-i18n="nav.contact">Contact</a></li>
+      </ul>
+      <div class="lang-switch">
+        <button class="lang-btn" id="lang-btn" aria-haspopup="true" aria-expanded="false" aria-label="Changer de langue / Change language">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9.5"/>
+            <ellipse cx="12" cy="12" rx="4.3" ry="9.5"/>
+            <line x1="2.5" y1="12" x2="21.5" y2="12"/>
+            <path d="M4.2 6.5h15.6M4.2 17.5h15.6"/>
+          </svg>
+        </button>
+        <div class="lang-menu" id="lang-menu" role="menu">
+          <button type="button" data-lang="fr" role="menuitem">Français</button>
+          <button type="button" data-lang="en" role="menuitem">English</button>
+        </div>
+      </div>
     </div>
   </div>
 </header>
 
+<section class="hero">
+  <div class="wrap">
+    <h1>Le Goûter Français</h1>
+    <div class="tricolor-bar"><span class="b"></span><span class="w"></span><span class="r"></span></div>
+    <div class="eyebrow" data-i18n="hero.eyebrow">Bientôt à Québec</div>
+    <p class="tagline" data-i18n-html="hero.tagline">Le goûter,<br>à la française</p>
+    <div class="hero-actions">
+      <a href="#cookies" class="btn" data-i18n="hero.cta1">Voir nos créations</a>
+      <a href="#nous-trouver" class="btn btn-ghost" data-i18n="hero.cta2">Nous trouver</a>
+    </div>
+  </div>
+</section>
+
 <main>
-  <!-- ===================== HERO ===================== -->
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div class="hero-photo-wrap">
-        <!-- [À COMPLÉTER] : le brief demande un cookie cassé en deux, cœur fondant — en attendant cette photo, assortiment de plusieurs saveurs -->
-        <img src="images/hero-placeholder.webp" alt="Assortiment de cookies Le Goûter Français" width="1600" height="1600" fetchpriority="high">
+  <!-- ===================== NOS COOKIES ===================== -->
+  <section id="cookies">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow" data-i18n="creations.eyebrow">Nos créations</div>
+        <h2 data-i18n="creations.heading">Nos 9 saveurs</h2>
       </div>
-      <div class="hero-copy">
-        <h1>Le goûter, à la française. Cuit à Québec.</h1>
-        <p class="subtitle js-pre-launch">De gros cookies de 100 g, faits à la main et cuits pour toi à la commande. Commandes ouvertes le vendredi 1er janvier à 10 h.</p>
-        <p class="subtitle js-post-launch">Les commandes sont ouvertes : ta boîte est prête environ <span class="delai-heures">48</span> h après ta commande.</p>
-
-        <div class="countdown-box js-pre-launch" id="countdown-box" role="status" aria-live="polite">
-          <span class="cd-label">Ouverture des commandes dans</span>
-          <span class="cd-value" id="countdown-value">—</span>
-        </div>
-
-        <div class="js-post-launch post-launch-cta">
-          <a href="#" class="btn" id="order-cta">Je compose ma boîte</a>
-        </div>
-
-        <div>
-          <div class="waitlist-card" id="waitlist-card">
-            <h2 id="waitlist-heading">Sois prévenu·e en premier</h2>
-
-            <div class="brevo-iframe-wrap">
-              <iframe width="540" height="305" src="https://0f2c2151.sibforms.com/v2/serve/MUIFAFk8GANiKFEl0XYewkpnesk_QH7FmXSvswk3GKFXBE_KaJgq4kSnXuCV7B7C9sMpTU4t7SPlmyrSJLjnB8IRPAstdj0-KLI0lbbG7hM1HFZJm0JnbDC1DnFHSKRd8qQuG9xcw4m0SLSa5jcro1buL9KXrmCuNfRcXyV4F3NxEWdKafothum8jKtX7N2ygyhAyyeBt7EZzQlV_w==" frameborder="0" scrolling="auto" allowfullscreen title="Formulaire d'inscription à la liste d'attente"></iframe>
+      <ul class="cookie-grid">
+        <li class="photo-card">
+          <div class="photo-flip">
+            <div class="photo-face photo-front" style="background-image:url('images/cookie-original.webp');">
+              <div class="photo-caption"><span data-i18n="card.original.name">L'Authentique</span><span class="flip-hint" data-i18n="card.hint">Touche pour voir la composition</span></div>
             </div>
-
-            <p class="waitlist-note">Le 7<sup>e</sup> cookie, c'est cadeau : 1 cookie offert au choix pour chaque boîte de 6. Les inscrits reçoivent le lien avant tout le monde.</p>
+            <div class="photo-face photo-back">
+              <h3 data-i18n="card.original.name">L'Authentique</h3>
+              <p data-i18n="card.original.desc">Pépites de chocolat noir, simple et généreux, 110 g.</p>
+              <div class="back-price" data-i18n="card.original.price">5,00 $</div>
+            </div>
           </div>
-        </div>
+        </li>
+        <li class="photo-card">
+          <div class="photo-flip">
+            <div class="photo-face photo-front" style="background-image:url('images/cookie-troischoco.webp');">
+              <div class="photo-caption"><span data-i18n="card.troischoco.name">Triple Choco</span><span class="flip-hint" data-i18n="card.hint">Touche pour voir la composition</span></div>
+            </div>
+            <div class="photo-face photo-back">
+              <h3 data-i18n="card.troischoco.name">Triple Choco</h3>
+              <p data-i18n="card.troischoco.desc">Pépites de chocolat noir, au lait et blanc, pour les vrais.</p>
+              <div class="back-price" data-i18n="card.troischoco.price">5,00 $</div>
+            </div>
+          </div>
+        </li>
+        <li class="photo-card">
+          <div class="photo-flip">
+            <div class="photo-face photo-front" style="background-image:url('images/cookie-smores.webp');">
+              <div class="photo-caption"><span data-i18n="card.smores.name">Feu de Camp</span><span class="flip-hint" data-i18n="card.hint">Touche pour voir la composition</span></div>
+            </div>
+            <div class="photo-face photo-back">
+              <h3 data-i18n="card.smores.name">Feu de Camp</h3>
+              <p data-i18n="card.smores.desc">Pépites de chocolat, biscuit Graham, mini guimauve grillée.</p>
+              <div class="back-price" data-i18n="card.smores.price">5,00 $</div>
+            </div>
+          </div>
+        </li>
+        <li class="photo-card">
+          <div class="photo-flip">
+            <div class="photo-face photo-front" style="background-image:url('images/cookie-brookie.webp');">
+              <div class="photo-caption"><span data-i18n="card.brookie.name">Brookie</span><span class="flip-hint" data-i18n="card.hint">Touche pour voir la composition</span></div>
+            </div>
+            <div class="photo-face photo-back">
+              <h3 data-i18n="card.brookie.name">Brookie</h3>
+              <p data-i18n="card.brookie.desc">Pépites de chocolat au lait, cœur de brownie fait maison.</p>
+              <div class="back-price" data-i18n="card.brookie.price">5,50 $</div>
+            </div>
+          </div>
+        </li>
+        <li class="photo-card">
+          <div class="photo-flip">
+            <div class="photo-face photo-front" style="background-image:url('images/cookie-framboise.webp');">
+              <div class="photo-caption"><span data-i18n="card.framboise.name">Framboise</span><span class="flip-hint" data-i18n="card.hint">Touche pour voir la composition</span></div>
+            </div>
+            <div class="photo-face photo-back">
+              <h3 data-i18n="card.framboise.name">Framboise</h3>
+              <p data-i18n="card.framboise.desc">Pépites de chocolat blanc, cœur de confiture framboise.</p>
+              <div class="back-price" data-i18n="card.framboise.price">5,50 $</div>
+            </div>
+          </div>
+        </li>
+        <li class="photo-card">
+          <div class="photo-flip">
+            <div class="photo-face photo-front" style="background-image:url('images/cookie-nutella.webp');">
+              <div class="photo-caption"><span data-i18n="card.nutella.name">Choco Peanut</span><span class="flip-hint" data-i18n="card.hint">Touche pour voir la composition</span></div>
+            </div>
+            <div class="photo-face photo-back">
+              <h3 data-i18n="card.nutella.name">Choco Peanut</h3>
+              <p data-i18n="card.nutella.desc">Pépites de chocolat au lait, cœur de crème de noisette et beurre d'arachide.</p>
+              <div class="back-price" data-i18n="card.nutella.price">5,50 $</div>
+            </div>
+          </div>
+        </li>
+        <li class="photo-card">
+          <div class="photo-flip">
+            <div class="photo-face photo-front" style="background-image:url('images/cookie-biscoff.webp');">
+              <div class="photo-caption"><span data-i18n="card.biscoff.name">Spéculoos</span><span class="flip-hint" data-i18n="card.hint">Touche pour voir la composition</span></div>
+            </div>
+            <div class="photo-face photo-back">
+              <h3 data-i18n="card.biscoff.name">Spéculoos</h3>
+              <p data-i18n="card.biscoff.desc">Pépites de chocolat au lait, cœur de pâte de spéculoos.</p>
+              <div class="back-price" data-i18n="card.biscoff.price">5,50 $</div>
+            </div>
+          </div>
+        </li>
+        <li class="photo-card">
+          <div class="photo-flip">
+            <div class="photo-face photo-front" style="background-image:url('images/cookie-cabane.webp');">
+              <div class="photo-caption"><span data-i18n="card.erable.name">Cabane</span><span class="flip-hint" data-i18n="card.hint">Touche pour voir la composition</span></div>
+            </div>
+            <div class="photo-face photo-back">
+              <h3 data-i18n="card.erable.name">Cabane</h3>
+              <p data-i18n="card.erable.desc">Sucre d'érable, pacanes torréfiées et pépites d'érable.</p>
+              <div class="back-price" data-i18n="card.erable.price">6,00 $</div>
+            </div>
+          </div>
+        </li>
+        <li class="photo-card">
+          <div class="photo-flip">
+            <div class="photo-face photo-front" style="background-image:url('images/cookie-bueno.webp');">
+              <div class="photo-caption"><span data-i18n="card.bueno.name">Praliné</span><span class="flip-hint" data-i18n="card.hint">Touche pour voir la composition</span></div>
+            </div>
+            <div class="photo-face photo-back">
+              <h3 data-i18n="card.bueno.name">Praliné</h3>
+              <p data-i18n="card.bueno.desc">Pépites de chocolat au lait et blanc, cœur de crème de noisette, gaufrette croustillante.</p>
+              <div class="back-price" data-i18n="card.bueno.price">6,00 $</div>
+            </div>
+          </div>
+        </li>
+      </ul>
+
+      <div class="box-banner">
+        <div class="big" data-i18n-html="box.title">Le 7<sup>e</sup> cookie, c'est cadeau</div>
+        <div class="small" style="font-size:14px;opacity:0.9;max-width:480px;margin:0 auto;" data-i18n-html="box.body1">Compose ta boîte de 6 avec tes saveurs préférées, on y glisse un 7<sup>e</sup> cookie au choix, offert. Parce qu'au goûter, on partage toujours un peu plus.</div>
+        <div class="small" style="margin-top:12px;" data-i18n="box.body2">Boîte de 12 : 2 boîtes de 6, donc 2 cookies offerts.</div>
       </div>
+
+      <p class="vote-note" data-i18n="vote.note">Chaque lundi, on met un cookie en avant sur Instagram. Les abonnés votent pour le suivant.</p>
     </div>
   </section>
 
@@ -311,163 +440,35 @@ body.post-launch .js-post-launch{display:block;}
   <section id="comment-ca-marche">
     <div class="wrap">
       <div class="section-head">
-        <div class="eyebrow">Comment ça marche</div>
-        <h2>De la commande à ta boîte</h2>
+        <div class="eyebrow" data-i18n="comment.eyebrow">Comment ça marche</div>
+        <h2 data-i18n="comment.heading">De la commande à ta boîte</h2>
       </div>
       <div class="steps">
         <div class="step">
           <div class="step-num">1</div>
-          <h3>Tu composes ta boîte</h3>
-          <p>Tu choisis tes 6 cookies parmi nos 9 saveurs, et on t'offre le 7<sup>e</sup>.</p>
+          <h3 data-i18n="step1.title">Tu composes ta boîte</h3>
+          <p data-i18n-html="step1.body">Tu choisis tes 6 cookies parmi nos 9 saveurs, et on t'offre le 7<sup>e</sup>.</p>
         </div>
         <div class="step">
           <div class="step-num">2</div>
-          <h3>On cuit pour toi</h3>
-          <p>Ta boîte est pétrie à la main et cuite à la demande. Elle est prête environ <span class="delai-heures">48</span> h après ta commande.</p>
+          <h3 data-i18n="step2.title">On cuit pour toi</h3>
+          <p data-i18n="step2.body">Ta boîte est pétrie à la main et cuite à la demande. Elle est prête environ 48 h après ta commande.</p>
         </div>
         <div class="step">
           <div class="step-num">3</div>
-          <h3>Tu récupères ou on livre</h3>
-          <p>Cueillette sur le créneau de ton choix à Limoilou, ou livraison à 5 $ (gratuite dès 40 $ de commande, partout à Québec).</p>
+          <h3 data-i18n="step3.title">Tu récupères ou on livre</h3>
+          <p data-i18n="step3.body">Cueillette sur le créneau de ton choix à Limoilou, ou livraison à 5 $ (gratuite dès 40 $ de commande, partout à Québec).</p>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- ===================== NOS COOKIES ===================== -->
-  <section id="cookies">
-    <div class="wrap">
-      <div class="section-head">
-        <div class="eyebrow">Nos créations</div>
-        <h2>Nos 9 saveurs</h2>
-      </div>
-      <ul class="cookie-grid">
-        <li class="photo-card">
-          <div class="photo-flip">
-            <div class="photo-face photo-front" style="background-image:url('images/cookie-original.webp');">
-              <div class="photo-caption"><span>L'Authentique</span><span class="flip-hint">Touche pour voir la composition</span></div>
-            </div>
-            <div class="photo-face photo-back">
-              <h3>L'Authentique</h3>
-              <p>Pépites de chocolat noir, simple et généreux, 110 g.</p>
-              <div class="back-price">5,00 $</div>
-            </div>
-          </div>
-        </li>
-        <li class="photo-card">
-          <div class="photo-flip">
-            <div class="photo-face photo-front" style="background-image:url('images/cookie-troischoco.webp');">
-              <div class="photo-caption"><span>Triple Choco</span><span class="flip-hint">Touche pour voir la composition</span></div>
-            </div>
-            <div class="photo-face photo-back">
-              <h3>Triple Choco</h3>
-              <p>Pépites de chocolat noir, au lait et blanc, pour les vrais.</p>
-              <div class="back-price">5,00 $</div>
-            </div>
-          </div>
-        </li>
-        <li class="photo-card">
-          <div class="photo-flip">
-            <div class="photo-face photo-front" style="background-image:url('images/cookie-smores.webp');">
-              <div class="photo-caption"><span>Feu de Camp</span><span class="flip-hint">Touche pour voir la composition</span></div>
-            </div>
-            <div class="photo-face photo-back">
-              <h3>Feu de Camp</h3>
-              <p>Pépites de chocolat, biscuit Graham, mini guimauve grillée.</p>
-              <div class="back-price">5,00 $</div>
-            </div>
-          </div>
-        </li>
-        <li class="photo-card">
-          <div class="photo-flip">
-            <div class="photo-face photo-front" style="background-image:url('images/cookie-brookie.webp');">
-              <div class="photo-caption"><span>Brookie</span><span class="flip-hint">Touche pour voir la composition</span></div>
-            </div>
-            <div class="photo-face photo-back">
-              <h3>Brookie</h3>
-              <p>Pépites de chocolat au lait, cœur de brownie fait maison.</p>
-              <div class="back-price">5,50 $</div>
-            </div>
-          </div>
-        </li>
-        <li class="photo-card">
-          <div class="photo-flip">
-            <div class="photo-face photo-front" style="background-image:url('images/cookie-framboise.webp');">
-              <div class="photo-caption"><span>Framboise</span><span class="flip-hint">Touche pour voir la composition</span></div>
-            </div>
-            <div class="photo-face photo-back">
-              <h3>Framboise</h3>
-              <p>Pépites de chocolat blanc, cœur de confiture framboise.</p>
-              <div class="back-price">5,50 $</div>
-            </div>
-          </div>
-        </li>
-        <li class="photo-card">
-          <div class="photo-flip">
-            <div class="photo-face photo-front" style="background-image:url('images/cookie-nutella.webp');">
-              <div class="photo-caption"><span>Choco Peanut</span><span class="flip-hint">Touche pour voir la composition</span></div>
-            </div>
-            <div class="photo-face photo-back">
-              <h3>Choco Peanut</h3>
-              <p>Pépites de chocolat au lait, cœur de crème de noisette et beurre d'arachide.</p>
-              <div class="back-price">5,50 $</div>
-            </div>
-          </div>
-        </li>
-        <li class="photo-card">
-          <div class="photo-flip">
-            <div class="photo-face photo-front" style="background-image:url('images/cookie-biscoff.webp');">
-              <div class="photo-caption"><span>Spéculoos</span><span class="flip-hint">Touche pour voir la composition</span></div>
-            </div>
-            <div class="photo-face photo-back">
-              <h3>Spéculoos</h3>
-              <p>Pépites de chocolat au lait, cœur de pâte de spéculoos.</p>
-              <div class="back-price">5,50 $</div>
-            </div>
-          </div>
-        </li>
-        <li class="photo-card">
-          <div class="photo-flip">
-            <div class="photo-face photo-front" style="background-image:url('images/cookie-cabane.webp');">
-              <div class="photo-caption"><span>Cabane</span><span class="flip-hint">Touche pour voir la composition</span></div>
-            </div>
-            <div class="photo-face photo-back">
-              <h3>Cabane</h3>
-              <p>Sucre d'érable, pacanes torréfiées et pépites d'érable.</p>
-              <div class="back-price">6,00 $</div>
-            </div>
-          </div>
-        </li>
-        <li class="photo-card">
-          <div class="photo-flip">
-            <div class="photo-face photo-front" style="background-image:url('images/cookie-bueno.webp');">
-              <div class="photo-caption"><span>Praliné</span><span class="flip-hint">Touche pour voir la composition</span></div>
-            </div>
-            <div class="photo-face photo-back">
-              <h3>Praliné</h3>
-              <p>Pépites de chocolat au lait et blanc, cœur de crème de noisette, gaufrette croustillante.</p>
-              <div class="back-price">6,00 $</div>
-            </div>
-          </div>
-        </li>
-      </ul>
-
-      <div class="box-banner">
-        <div class="big">Le 7<sup>e</sup> cookie, c'est cadeau</div>
-        <div class="small" style="font-size:14px;opacity:0.9;max-width:480px;margin:0 auto;">Compose ta boîte de 6 avec tes saveurs préférées, on y glisse un 7<sup>e</sup> cookie au choix, offert. Parce qu'au goûter, on partage toujours un peu plus.</div>
-        <div class="small" style="margin-top:12px;">Boîte de 12 : 2 boîtes de 6, donc 2 cookies offerts.</div>
-      </div>
-
-      <p class="vote-note">Chaque lundi, on met un cookie en avant sur Instagram. Les abonnés votent pour le suivant.</p>
     </div>
   </section>
 
   <!-- ===================== QUI ON EST ===================== -->
   <section id="qui-on-est">
     <div class="wrap about-copy" style="max-width:640px;margin:0 auto;text-align:center;">
-      <div class="eyebrow">Qui on est</div>
-      <h2 style="font-family:'Fraunces',serif;font-style:italic;font-weight:900;font-size:clamp(22px,3.5vw,28px);margin:0 0 14px;">Deux Français, un goûter à partager</h2>
-      <p style="text-align:left;">Je m'appelle Élodie, Française installée à Québec depuis février 2025. Avec mon mari, le goûter, c'est 16 h, une pause sucrée et des gens qu'on aime autour de la table. On a voulu ramener ça ici, avec des cookies généreux faits à la main dans notre cuisine, sous permis MAPAQ.</p>
+      <div class="eyebrow" data-i18n="histoire.eyebrow">Qui on est</div>
+      <h2 style="font-family:'Fraunces',serif;font-style:italic;font-weight:900;font-size:clamp(22px,3.5vw,28px);margin:0 0 14px;" data-i18n="histoire.heading">Deux Français, un goûter à partager</h2>
+      <p style="text-align:left;" data-i18n="histoire.body">Je m'appelle Élodie, Française installée à Québec depuis février 2025. Avec mon mari, le goûter, c'est 16 h, une pause sucrée et des gens qu'on aime autour de la table. On a voulu ramener ça ici, avec des cookies généreux faits à la main dans notre cuisine, sous permis MAPAQ.</p>
     </div>
   </section>
 
@@ -475,8 +476,28 @@ body.post-launch .js-post-launch{display:block;}
   <section id="bureaux">
     <div class="wrap">
       <div class="bureaux-card">
-        <h3>Pour vos bureaux et événements</h3>
-        <p>Pensez à nos plateaux gourmands sur commande et offrez le goûter à vos équipes ! Écrivez-nous à <a href="mailto:contact@legouterfrancais.com">contact@legouterfrancais.com</a> au moins 7 jours avant.</p>
+        <h3 data-i18n="bureaux.heading">Pour vos bureaux et événements</h3>
+        <p data-i18n-html="bureaux.body">Pensez à nos plateaux gourmands sur commande et offrez le goûter à vos équipes ! Écrivez-nous à <a href="mailto:contact@legouterfrancais.com">contact@legouterfrancais.com</a> au moins 7 jours avant.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== NOUS TROUVER ===================== -->
+  <section id="nous-trouver">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow" data-i18n="find.eyebrow">Nous trouver</div>
+        <h2 data-i18n="find.heading">Cueillette et livraison à Québec</h2>
+      </div>
+      <div class="find-grid">
+        <div class="find-card">
+          <h3 data-i18n="find.pickup.title">Cueillette à Limoilou</h3>
+          <p data-i18n="find.pickup.body">Choisis ton créneau à la commande, l'adresse exacte t'est envoyée avec la confirmation.</p>
+        </div>
+        <div class="find-card">
+          <h3 data-i18n="find.delivery.title">Livraison partout à Québec</h3>
+          <p data-i18n="find.delivery.body">5 $ la livraison, gratuite dès 40 $ de commande.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -485,35 +506,39 @@ body.post-launch .js-post-launch{display:block;}
   <section id="faq">
     <div class="wrap" style="max-width:720px;">
       <div class="section-head">
-        <div class="eyebrow">Questions fréquentes</div>
-        <h2>Tout ce qu'il faut savoir</h2>
+        <div class="eyebrow" data-i18n="faq.eyebrow">Questions fréquentes</div>
+        <h2 data-i18n="faq.heading">Tout ce qu'il faut savoir</h2>
       </div>
       <div id="faq-list">
         <div class="faq-item">
-          <button class="faq-q" aria-expanded="false">Où je récupère ma commande ? <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="faq-a"><p>À Limoilou, à Québec. L'adresse exacte t'est envoyée avec la confirmation de commande.</p></div>
+          <button class="faq-q" aria-expanded="false"><span data-i18n="faq.q0">Quand est-ce que je peux commander ?</span> <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="faq-a"><p data-i18n="faq.a0">Les commandes ouvrent le vendredi 1er janvier à 10 h.</p></div>
         </div>
         <div class="faq-item">
-          <button class="faq-q" aria-expanded="false">Vous livrez ? <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="faq-a"><p>Oui, partout dans la ville de Québec. 5 $ sous 40 $ de commande, gratuite à partir de 40 $.</p></div>
+          <button class="faq-q" aria-expanded="false"><span data-i18n="faq.q1">Où je récupère ma commande ?</span> <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="faq-a"><p data-i18n="faq.a1">À Limoilou, à Québec. L'adresse exacte t'est envoyée avec la confirmation de commande.</p></div>
         </div>
         <div class="faq-item">
-          <button class="faq-q" aria-expanded="false">Et les allergies ? <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+          <button class="faq-q" aria-expanded="false"><span data-i18n="faq.q2">Vous livrez ?</span> <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="faq-a"><p data-i18n="faq.a2">Oui, partout dans la ville de Québec. 5 $ sous 40 $ de commande, gratuite à partir de 40 $.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false"><span data-i18n="faq.q3">Et les allergies ?</span> <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
           <!-- [À VALIDER avant mise en ligne] formulation exacte des allergènes -->
-          <div class="faq-a"><p>Nos cookies contiennent du blé, des œufs et du lait, et sont faits dans une cuisine où passent noix et arachides.</p></div>
+          <div class="faq-a"><p data-i18n="faq.a3">Nos cookies contiennent du blé, des œufs et du lait, et sont faits dans une cuisine où passent noix et arachides.</p></div>
         </div>
         <div class="faq-item">
-          <button class="faq-q" aria-expanded="false">Combien de temps ils se gardent ? <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+          <button class="faq-q" aria-expanded="false"><span data-i18n="faq.q4">Combien de temps ils se gardent ?</span> <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
           <!-- [À VALIDER avant mise en ligne] durée de conservation -->
-          <div class="faq-a"><p>3 à 4 jours dans une boîte fermée, 3 mois au congélateur. 8 secondes au micro-ondes et c'est comme à la sortie du four.</p></div>
+          <div class="faq-a"><p data-i18n="faq.a4">3 à 4 jours dans une boîte fermée, 3 mois au congélateur. 8 secondes au micro-ondes et c'est comme à la sortie du four.</p></div>
         </div>
         <div class="faq-item">
-          <button class="faq-q" aria-expanded="false">C'est fait dans les règles ? <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="faq-a"><p>Oui, on cuisine sous permis MAPAQ.</p></div>
+          <button class="faq-q" aria-expanded="false"><span data-i18n="faq.q5">C'est fait dans les règles ?</span> <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="faq-a"><p data-i18n="faq.a5">Oui, on cuisine sous permis MAPAQ.</p></div>
         </div>
         <div class="faq-item">
-          <button class="faq-q" aria-expanded="false">Une commande pour un bureau ou un événement ? <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="faq-a"><p>Avec plaisir, écris-nous à <a href="mailto:contact@legouterfrancais.com">contact@legouterfrancais.com</a> au moins 7 jours avant.</p></div>
+          <button class="faq-q" aria-expanded="false"><span data-i18n="faq.q6">Une commande pour un bureau ou un événement ?</span> <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="faq-a"><p data-i18n-html="faq.a6">Avec plaisir, écris-nous à <a href="mailto:contact@legouterfrancais.com">contact@legouterfrancais.com</a> au moins 7 jours avant.</p></div>
         </div>
       </div>
     </div>
@@ -522,7 +547,7 @@ body.post-launch .js-post-launch{display:block;}
   <!-- ===================== SUIS-NOUS ===================== -->
   <section class="social-section">
     <div class="wrap">
-      <p>Les coulisses, le cookie du lundi et les sondages pour les prochaines saveurs, c'est sur Instagram <strong>@legouterfrancais</strong>.</p>
+      <p data-i18n-html="social.text">Les coulisses, le cookie du lundi et les sondages pour les prochaines saveurs, c'est sur Instagram <strong>@legouterfrancais</strong>.</p>
       <!-- TikTok à ajouter ici une fois le compte créé -->
       <div class="social-row">
         <a class="social-link" href="https://www.instagram.com/legouterfrancais" target="_blank" rel="noopener" aria-label="Instagram">
@@ -536,19 +561,15 @@ body.post-launch .js-post-launch{display:block;}
 <footer>
   <div class="wrap">
     <span class="brand-name" style="font-family:'Fraunces',serif;font-style:italic;font-weight:900;font-size:18px;">Le Goûter Français</span>
-    <p style="margin:6px 0 0;font-size:13px;">Cuit à Québec</p>
+    <p style="margin:6px 0 0;font-size:13px;" data-i18n="footer.tagline">Cuit à Québec</p>
     <div class="foot-links">
       <a href="mailto:contact@legouterfrancais.com">contact@legouterfrancais.com</a>
       <a href="https://www.instagram.com/legouterfrancais" target="_blank" rel="noopener">Instagram</a>
-      <a href="confidentialite/">Politique de confidentialité</a>
+      <a href="confidentialite/" data-i18n="footer.privacy">Politique de confidentialité</a>
     </div>
     <p class="copyright">© <span id="year"></span> Le Goûter Français</p>
   </div>
 </footer>
-
-<div class="mobile-sticky-cta" id="mobile-cta">
-  <a href="#waitlist-card" class="btn">Je veux goûter en premier</a>
-</div>
 
 <!-- ===================== JSON-LD : Bakery ===================== -->
 <script type="application/ld+json">
@@ -574,6 +595,11 @@ body.post-launch .js-post-launch{display:block;}
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Quand est-ce que je peux commander ?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Les commandes ouvrent le vendredi 1er janvier à 10 h." }
+    },
     {
       "@type": "Question",
       "name": "Où je récupère ma commande ?",
@@ -615,60 +641,11 @@ body.post-launch .js-post-launch{display:block;}
 (function(){
 "use strict";
 
-/* ============================================================
-   CONSTANTES — un seul endroit à modifier
-============================================================ */
-const LAUNCH_AT = new Date("2027-01-01T10:00:00-05:00");
-const ORDER_URL = "#"; // [À COMPLÉTER] lien de commande
-const DELAI_HEURES = 48;
-
-document.querySelectorAll(".delai-heures").forEach(el => el.textContent = DELAI_HEURES);
-document.getElementById("order-cta").href = ORDER_URL;
 document.getElementById("year").textContent = new Date().getFullYear();
 
 function track(eventName){
   if (window.plausible) { window.plausible(eventName); }
 }
-
-/* ============================================================
-   BASCULE AUTOMATIQUE PRÉ/POST-LANCEMENT
-============================================================ */
-function isPostLaunch(){
-  const params = new URLSearchParams(window.location.search);
-  if (params.get("apercu") === "ouvert") return true;
-  return Date.now() >= LAUNCH_AT.getTime();
-}
-
-function applyLaunchState(){
-  const postLaunch = isPostLaunch();
-  document.body.classList.toggle("post-launch", postLaunch);
-  const mobileCta = document.getElementById("mobile-cta");
-  if (mobileCta && postLaunch) mobileCta.classList.remove("visible");
-  const heading = document.getElementById("waitlist-heading");
-  if (heading) heading.textContent = postLaunch ? "Reçois le cookie de la semaine chaque lundi" : "Sois prévenu·e en premier";
-}
-applyLaunchState();
-
-/* ============================================================
-   COMPTE À REBOURS (pas de secondes, mise à jour chaque minute)
-============================================================ */
-function renderCountdown(){
-  if (isPostLaunch()) return;
-  const now = Date.now();
-  const diff = LAUNCH_AT.getTime() - now;
-  const el = document.getElementById("countdown-value");
-  if (diff <= 0){
-    applyLaunchState();
-    return;
-  }
-  const totalMinutes = Math.floor(diff / 60000);
-  const days = Math.floor(totalMinutes / (60*24));
-  const hours = Math.floor((totalMinutes % (60*24)) / 60);
-  const minutes = totalMinutes % 60;
-  el.textContent = `${days} j ${hours} h ${minutes} min`;
-}
-renderCountdown();
-setInterval(renderCountdown, 30000);
 
 /* ============================================================
    CARTES COOKIES (retournement au clic)
@@ -694,21 +671,222 @@ document.querySelectorAll(".faq-q").forEach(btn => {
 });
 
 /* ============================================================
-   CTA sticky mobile — masqué quand le formulaire est visible
+   TRADUCTIONS / LANGUAGE SWITCH
 ============================================================ */
-const mobileCta = document.getElementById("mobile-cta");
-const waitlistCard = document.getElementById("waitlist-card");
-if ("IntersectionObserver" in window && waitlistCard){
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      mobileCta.classList.toggle("visible", !entry.isIntersecting && !isPostLaunch());
-    });
-  }, { threshold: 0.15 });
-  io.observe(waitlistCard);
+const TRANSLATIONS = {
+  fr: {
+    "nav.creations": "Créations",
+    "nav.histoire": "Notre histoire",
+    "nav.marche": "Nous trouver",
+    "nav.contact": "Contact",
+    "hero.eyebrow": "Bientôt à Québec",
+    "hero.tagline": "Le goûter,<br>à la française",
+    "hero.cta1": "Voir nos créations",
+    "hero.cta2": "Nous trouver",
+    "creations.eyebrow": "Nos créations",
+    "creations.heading": "Nos 9 saveurs",
+    "card.hint": "Touche pour voir la composition",
+    "card.original.name": "L'Authentique",
+    "card.original.desc": "Pépites de chocolat noir, simple et généreux, 110 g.",
+    "card.original.price": "5,00 $",
+    "card.troischoco.name": "Triple Choco",
+    "card.troischoco.desc": "Pépites de chocolat noir, au lait et blanc, pour les vrais.",
+    "card.troischoco.price": "5,00 $",
+    "card.smores.name": "Feu de Camp",
+    "card.smores.desc": "Pépites de chocolat, biscuit Graham, mini guimauve grillée.",
+    "card.smores.price": "5,00 $",
+    "card.brookie.name": "Brookie",
+    "card.brookie.desc": "Pépites de chocolat au lait, cœur de brownie fait maison.",
+    "card.brookie.price": "5,50 $",
+    "card.framboise.name": "Framboise",
+    "card.framboise.desc": "Pépites de chocolat blanc, cœur de confiture framboise.",
+    "card.framboise.price": "5,50 $",
+    "card.nutella.name": "Choco Peanut",
+    "card.nutella.desc": "Pépites de chocolat au lait, cœur de crème de noisette et beurre d'arachide.",
+    "card.nutella.price": "5,50 $",
+    "card.biscoff.name": "Spéculoos",
+    "card.biscoff.desc": "Pépites de chocolat au lait, cœur de pâte de spéculoos.",
+    "card.biscoff.price": "5,50 $",
+    "card.erable.name": "Cabane",
+    "card.erable.desc": "Sucre d'érable, pacanes torréfiées et pépites d'érable.",
+    "card.erable.price": "6,00 $",
+    "card.bueno.name": "Praliné",
+    "card.bueno.desc": "Pépites de chocolat au lait et blanc, cœur de crème de noisette, gaufrette croustillante.",
+    "card.bueno.price": "6,00 $",
+    "box.title": "Le 7<sup>e</sup> cookie, c'est cadeau",
+    "box.body1": "Compose ta boîte de 6 avec tes saveurs préférées, on y glisse un 7<sup>e</sup> cookie au choix, offert. Parce qu'au goûter, on partage toujours un peu plus.",
+    "box.body2": "Boîte de 12 : 2 boîtes de 6, donc 2 cookies offerts.",
+    "vote.note": "Chaque lundi, on met un cookie en avant sur Instagram. Les abonnés votent pour le suivant.",
+    "comment.eyebrow": "Comment ça marche",
+    "comment.heading": "De la commande à ta boîte",
+    "step1.title": "Tu composes ta boîte",
+    "step1.body": "Tu choisis tes 6 cookies parmi nos 9 saveurs, et on t'offre le 7<sup>e</sup>.",
+    "step2.title": "On cuit pour toi",
+    "step2.body": "Ta boîte est pétrie à la main et cuite à la demande. Elle est prête environ 48 h après ta commande.",
+    "step3.title": "Tu récupères ou on livre",
+    "step3.body": "Cueillette sur le créneau de ton choix à Limoilou, ou livraison à 5 $ (gratuite dès 40 $ de commande, partout à Québec).",
+    "histoire.eyebrow": "Qui on est",
+    "histoire.heading": "Deux Français, un goûter à partager",
+    "histoire.body": "Je m'appelle Élodie, Française installée à Québec depuis février 2025. Avec mon mari, le goûter, c'est 16 h, une pause sucrée et des gens qu'on aime autour de la table. On a voulu ramener ça ici, avec des cookies généreux faits à la main dans notre cuisine, sous permis MAPAQ.",
+    "bureaux.heading": "Pour vos bureaux et événements",
+    "bureaux.body": "Pensez à nos plateaux gourmands sur commande et offrez le goûter à vos équipes ! Écrivez-nous à <a href=\"mailto:contact@legouterfrancais.com\">contact@legouterfrancais.com</a> au moins 7 jours avant.",
+    "find.eyebrow": "Nous trouver",
+    "find.heading": "Cueillette et livraison à Québec",
+    "find.pickup.title": "Cueillette à Limoilou",
+    "find.pickup.body": "Choisis ton créneau à la commande, l'adresse exacte t'est envoyée avec la confirmation.",
+    "find.delivery.title": "Livraison partout à Québec",
+    "find.delivery.body": "5 $ la livraison, gratuite dès 40 $ de commande.",
+    "faq.eyebrow": "Questions fréquentes",
+    "faq.heading": "Tout ce qu'il faut savoir",
+    "faq.q0": "Quand est-ce que je peux commander ?",
+    "faq.a0": "Les commandes ouvrent le vendredi 1er janvier à 10 h.",
+    "faq.q1": "Où je récupère ma commande ?",
+    "faq.a1": "À Limoilou, à Québec. L'adresse exacte t'est envoyée avec la confirmation de commande.",
+    "faq.q2": "Vous livrez ?",
+    "faq.a2": "Oui, partout dans la ville de Québec. 5 $ sous 40 $ de commande, gratuite à partir de 40 $.",
+    "faq.q3": "Et les allergies ?",
+    "faq.a3": "Nos cookies contiennent du blé, des œufs et du lait, et sont faits dans une cuisine où passent noix et arachides.",
+    "faq.q4": "Combien de temps ils se gardent ?",
+    "faq.a4": "3 à 4 jours dans une boîte fermée, 3 mois au congélateur. 8 secondes au micro-ondes et c'est comme à la sortie du four.",
+    "faq.q5": "C'est fait dans les règles ?",
+    "faq.a5": "Oui, on cuisine sous permis MAPAQ.",
+    "faq.q6": "Une commande pour un bureau ou un événement ?",
+    "faq.a6": "Avec plaisir, écris-nous à <a href=\"mailto:contact@legouterfrancais.com\">contact@legouterfrancais.com</a> au moins 7 jours avant.",
+    "social.text": "Les coulisses, le cookie du lundi et les sondages pour les prochaines saveurs, c'est sur Instagram <strong>@legouterfrancais</strong>.",
+    "footer.tagline": "Cuit à Québec",
+    "footer.privacy": "Politique de confidentialité",
+  },
+  en: {
+    "nav.creations": "Creations",
+    "nav.histoire": "Our story",
+    "nav.marche": "Find us",
+    "nav.contact": "Contact",
+    "hero.eyebrow": "Coming soon to Québec",
+    "hero.tagline": "Teatime,<br>the French way",
+    "hero.cta1": "See our creations",
+    "hero.cta2": "Find us",
+    "creations.eyebrow": "Our creations",
+    "creations.heading": "Our 9 flavours",
+    "card.hint": "Tap to see what's inside",
+    "card.original.name": "L'Authentique",
+    "card.original.desc": "Dark chocolate chips, simple and generous, 110 g.",
+    "card.original.price": "$5.00",
+    "card.troischoco.name": "Triple Choco",
+    "card.troischoco.desc": "Dark, milk and white chocolate chips, for the real ones.",
+    "card.troischoco.price": "$5.00",
+    "card.smores.name": "Feu de Camp",
+    "card.smores.desc": "Chocolate chips, Graham cracker, toasted mini marshmallow.",
+    "card.smores.price": "$5.00",
+    "card.brookie.name": "Brookie",
+    "card.brookie.desc": "Milk chocolate chips, homemade brownie filling.",
+    "card.brookie.price": "$5.50",
+    "card.framboise.name": "Raspberry",
+    "card.framboise.desc": "White chocolate chips, raspberry jam filling.",
+    "card.framboise.price": "$5.50",
+    "card.nutella.name": "Choco Peanut",
+    "card.nutella.desc": "Milk chocolate chips, hazelnut cream and peanut butter filling.",
+    "card.nutella.price": "$5.50",
+    "card.biscoff.name": "Spéculoos",
+    "card.biscoff.desc": "Milk chocolate chips, speculoos spread filling.",
+    "card.biscoff.price": "$5.50",
+    "card.erable.name": "Cabane",
+    "card.erable.desc": "Maple sugar, toasted pecans and maple flakes.",
+    "card.erable.price": "$6.00",
+    "card.bueno.name": "Praliné",
+    "card.bueno.desc": "Milk and white chocolate chips, hazelnut cream filling, crispy wafer.",
+    "card.bueno.price": "$6.00",
+    "box.title": "Your 7<sup>th</sup> cookie is on us",
+    "box.body1": "Build your box of 6 with your favourite flavours, and we slip in a 7<sup>th</sup> cookie of your choice, on the house. Because teatime is always better shared.",
+    "box.body2": "Box of 12: two boxes of 6, so two free cookies.",
+    "vote.note": "Every Monday we feature a cookie on Instagram. Followers vote for the next one.",
+    "comment.eyebrow": "How it works",
+    "comment.heading": "From order to box",
+    "step1.title": "You build your box",
+    "step1.body": "Pick your 6 cookies from our 9 flavours, and we add a 7<sup>th</sup> on us.",
+    "step2.title": "We bake for you",
+    "step2.body": "Your box is hand-kneaded and baked to order. It's ready about 48 h after you order.",
+    "step3.title": "Pick up or we deliver",
+    "step3.body": "Pick up at a time slot of your choice in Limoilou, or delivery for $5 (free from $40, anywhere in Québec City).",
+    "histoire.eyebrow": "Who we are",
+    "histoire.heading": "Two French expats, one teatime to share",
+    "histoire.body": "My name is Élodie, French and living in Québec City since February 2025. For my husband and me, teatime means 4 p.m., a sweet break and the people we love around the table. We wanted to bring that here, with generous cookies made by hand in our own kitchen, under a MAPAQ permit.",
+    "bureaux.heading": "For your office and events",
+    "bureaux.body": "Ask about our gourmet trays made to order and treat your team to a French teatime! Email us at <a href=\"mailto:contact@legouterfrancais.com\">contact@legouterfrancais.com</a> at least 7 days ahead.",
+    "find.eyebrow": "Find us",
+    "find.heading": "Pickup and delivery in Québec City",
+    "find.pickup.title": "Pickup in Limoilou",
+    "find.pickup.body": "Pick your time slot when you order; the exact address is sent with your order confirmation.",
+    "find.delivery.title": "Delivery across Québec City",
+    "find.delivery.body": "$5 delivery, free from $40.",
+    "faq.eyebrow": "Frequently asked questions",
+    "faq.heading": "Everything you need to know",
+    "faq.q0": "When can I order?",
+    "faq.a0": "Orders open Friday, January 1st at 10 a.m.",
+    "faq.q1": "Where do I pick up my order?",
+    "faq.a1": "In Limoilou, Québec City. The exact address is sent with your order confirmation.",
+    "faq.q2": "Do you deliver?",
+    "faq.a2": "Yes, anywhere in Québec City. $5 under $40, free from $40.",
+    "faq.q3": "What about allergies?",
+    "faq.a3": "Our cookies contain wheat, eggs and milk, and are made in a kitchen that also handles nuts and peanuts.",
+    "faq.q4": "How long do they keep?",
+    "faq.a4": "3 to 4 days in a closed box, 3 months in the freezer. 8 seconds in the microwave and they're fresh out of the oven again.",
+    "faq.q5": "Is it made by the book?",
+    "faq.a5": "Yes, we cook under a MAPAQ permit.",
+    "faq.q6": "Ordering for an office or event?",
+    "faq.a6": "With pleasure, email us at <a href=\"mailto:contact@legouterfrancais.com\">contact@legouterfrancais.com</a> at least 7 days ahead.",
+    "social.text": "Behind the scenes, Monday's cookie and the polls for upcoming flavours — all on Instagram <strong>@legouterfrancais</strong>.",
+    "footer.tagline": "Baked in Québec City",
+    "footer.privacy": "Privacy policy",
+  },
+};
+
+const LANG_KEY = "lgf_lang";
+const langBtn = document.getElementById("lang-btn");
+const langMenu = document.getElementById("lang-menu");
+
+function applyLang(lang){
+  const dict = TRANSLATIONS[lang] || TRANSLATIONS.fr;
+  document.documentElement.lang = lang === "en" ? "en" : "fr-CA";
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.dataset.i18n;
+    if (dict[key] !== undefined) el.textContent = dict[key];
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+    const key = el.dataset.i18nHtml;
+    if (dict[key] !== undefined) el.innerHTML = dict[key];
+  });
+
+  langMenu.querySelectorAll("button").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.lang === lang);
+  });
+
+  localStorage.setItem(LANG_KEY, lang);
 }
 
-/* Clic sur le CTA de commande post-lancement */
-document.getElementById("order-cta").addEventListener("click", () => track("commande_clic"));
+langBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  const isOpen = langMenu.classList.toggle("open");
+  langBtn.setAttribute("aria-expanded", String(isOpen));
+});
+
+document.addEventListener("click", (e) => {
+  if (!langMenu.contains(e.target) && e.target !== langBtn){
+    langMenu.classList.remove("open");
+    langBtn.setAttribute("aria-expanded", "false");
+  }
+});
+
+langMenu.querySelectorAll("button[data-lang]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    applyLang(btn.dataset.lang);
+    langMenu.classList.remove("open");
+    langBtn.setAttribute("aria-expanded", "false");
+  });
+});
+
+const savedLang = localStorage.getItem(LANG_KEY);
+applyLang(savedLang === "en" ? "en" : "fr");
 
 })();
 </script>
