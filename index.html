@@ -251,6 +251,21 @@ section{padding:56px 0;}
 }
 .social-link svg{width:20px;height:20px;}
 
+/* Cookie consent */
+.cookie-consent{
+  position:fixed;left:0;right:0;bottom:0;z-index:80;
+  background:var(--vert-sapin);color:rgba(247,241,230,0.92);
+  box-shadow:0 -4px 20px rgba(0,0,0,0.15);
+  display:none;
+}
+.cookie-consent.visible{display:block;}
+.cookie-consent-inner{
+  padding:18px 20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:space-between;
+}
+.cookie-consent-inner p{margin:0;font-size:13.5px;max-width:640px;flex:1 1 320px;}
+.cookie-consent-inner a{text-decoration:underline;}
+.cookie-consent-inner .btn{flex:0 0 auto;padding:10px 22px;font-size:14px;}
+
 /* Footer */
 footer{background:var(--vert-sapin);color:rgba(247,241,230,0.85);padding:40px 0;}
 footer .wrap{text-align:center;}
@@ -568,6 +583,14 @@ footer .copyright{margin-top:18px;font-size:12px;opacity:0.6;}
   </div>
 </footer>
 
+<!-- ===================== BANDEAU CONSENTEMENT COOKIES ===================== -->
+<div class="cookie-consent" id="cookie-consent" role="dialog" aria-live="polite" aria-label="Consentement aux témoins">
+  <div class="wrap cookie-consent-inner">
+    <p data-i18n-html="cookies.text">On utilise des témoins (cookies) pour mesurer la fréquentation du site de façon anonyme. En continuant, tu acceptes notre <a href="confidentialite/">politique de confidentialité</a>.</p>
+    <button type="button" class="btn" id="cookie-accept" data-i18n="cookies.accept">J'ai compris</button>
+  </div>
+</div>
+
 <!-- ===================== JSON-LD : Bakery ===================== -->
 <script type="application/ld+json">
 {
@@ -668,6 +691,22 @@ document.querySelectorAll(".faq-q").forEach(btn => {
 });
 
 /* ============================================================
+   CONSENTEMENT COOKIES
+============================================================ */
+const COOKIE_CONSENT_KEY = "lgf_cookie_consent";
+const cookieConsent = document.getElementById("cookie-consent");
+const cookieAccept = document.getElementById("cookie-accept");
+if (cookieConsent && !localStorage.getItem(COOKIE_CONSENT_KEY)){
+  cookieConsent.classList.add("visible");
+}
+if (cookieAccept){
+  cookieAccept.addEventListener("click", () => {
+    localStorage.setItem(COOKIE_CONSENT_KEY, "1");
+    cookieConsent.classList.remove("visible");
+  });
+}
+
+/* ============================================================
    TRADUCTIONS / LANGUAGE SWITCH
 ============================================================ */
 const TRANSLATIONS = {
@@ -750,6 +789,8 @@ const TRANSLATIONS = {
     "social.text": "Les coulisses, le cookie du lundi et les sondages pour les prochaines saveurs, c'est sur Instagram <strong>@legouterfrancais</strong>.",
     "footer.tagline": "Cuit à Québec",
     "footer.privacy": "Politique de confidentialité",
+    "cookies.text": "On utilise des témoins (cookies) pour mesurer la fréquentation du site de façon anonyme. En continuant, tu acceptes notre <a href=\"confidentialite/\">politique de confidentialité</a>.",
+    "cookies.accept": "J'ai compris",
   },
   en: {
     "nav.creations": "Creations",
@@ -830,6 +871,8 @@ const TRANSLATIONS = {
     "social.text": "Behind the scenes, Monday's cookie and the polls for upcoming flavours — all on Instagram <strong>@legouterfrancais</strong>.",
     "footer.tagline": "Baked in Québec City",
     "footer.privacy": "Privacy policy",
+    "cookies.text": "We use cookies to measure site traffic anonymously. By continuing, you accept our <a href=\"confidentialite/\">privacy policy</a>.",
+    "cookies.accept": "Got it",
   },
 };
 
