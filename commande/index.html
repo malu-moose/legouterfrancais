@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commander | Le Goûter Français</title>
+<meta name="description" content="Compose ta boîte de cookies Le Goûter Français : choisis tes saveurs, ton mode de cueillette ou de livraison, et envoie ta commande.">
+<meta name="theme-color" content="#1F3329">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://legouterfrancais.com/commande/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F3329'/%3E%3Ctext x='32' y='42' font-family='Georgia, serif' font-style='italic' font-size='34' fill='%23C9A96E' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@1,900&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --vert-sapin:#1F3329;
+  --vert-sapin-clair:#2C4A3B;
+  --or-deco:#C9A96E;
+  --or-texte:#7F5F26;
+  --creme:#F7F1E6;
+  --blanc:#FFFFFF;
+  --rouge:#C2473B;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;background:var(--creme);color:var(--vert-sapin);
+  font-family:'Jost',sans-serif;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block;}
+a{color:inherit;}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px;}
+:focus-visible{outline:3px solid var(--or-deco);outline-offset:2px;}
+
+header.site-header{
+  position:sticky;top:0;z-index:50;
+  background:rgba(247,241,230,0.94);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  border-bottom:1px solid rgba(31,51,41,0.08);
+  padding:16px 0;
+}
+.header-inner{display:flex;align-items:center;justify-content:space-between;}
+.brand-name{
+  font-family:'Fraunces',serif;font-style:italic;font-weight:900;
+  font-size:20px;color:var(--vert-sapin);text-decoration:none;
+}
+.back-link{font-size:14px;font-weight:600;text-decoration:none;color:var(--vert-sapin);opacity:0.8;}
+.back-link:hover{opacity:1;}
+
+main{padding:40px 0 80px;}
+h1{
+  font-family:'Fraunces',serif;font-style:italic;font-weight:900;
+  font-size:clamp(28px,5vw,40px);margin:0 0 10px;text-align:center;
+}
+.lede{text-align:center;color:var(--vert-sapin-clair);font-size:15.5px;max-width:52ch;margin:0 auto 40px;}
+
+.layout{display:grid;grid-template-columns:1fr 320px;gap:32px;align-items:start;}
+@media (max-width:820px){ .layout{grid-template-columns:1fr;} }
+
+h2.section-title{
+  font-family:'Fraunces',serif;font-style:italic;font-weight:900;
+  font-size:19px;margin:0 0 16px;
+}
+
+.flavor-list{list-style:none;margin:0 0 32px;padding:0;display:flex;flex-direction:column;gap:10px;}
+.flavor-row{
+  display:flex;align-items:center;gap:14px;
+  background:var(--blanc);border-radius:14px;padding:10px 14px;
+  border:1px solid rgba(31,51,41,0.06);
+}
+.flavor-thumb{
+  width:48px;height:48px;border-radius:10px;object-fit:cover;flex:0 0 auto;
+  background:var(--vert-sapin-clair);
+}
+.flavor-info{flex:1 1 auto;min-width:0;}
+.flavor-name{font-weight:600;font-size:14.5px;}
+.flavor-price{font-size:13px;color:var(--vert-sapin-clair);}
+.stepper{display:flex;align-items:center;gap:0;flex:0 0 auto;}
+.stepper button{
+  width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(31,51,41,0.2);
+  background:var(--blanc);color:var(--vert-sapin);font-size:17px;line-height:1;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+.stepper button:hover{background:var(--creme);}
+.stepper button:disabled{opacity:0.3;cursor:not-allowed;}
+.stepper .qty{width:30px;text-align:center;font-weight:700;font-size:15px;}
+
+.form-field{margin-bottom:16px;}
+.form-field label{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px;}
+.form-field input[type="text"],
+.form-field input[type="email"],
+.form-field input[type="tel"],
+.form-field textarea{
+  width:100%;padding:11px 14px;border-radius:10px;
+  border:1.5px solid rgba(31,51,41,0.15);background:var(--blanc);
+  font-family:'Jost',sans-serif;font-size:14.5px;color:var(--vert-sapin);
+}
+.form-field textarea{resize:vertical;min-height:70px;}
+
+.mode-toggle{display:flex;gap:10px;margin-bottom:16px;}
+.mode-btn{
+  flex:1;padding:12px;border-radius:10px;border:1.5px solid rgba(31,51,41,0.15);
+  background:var(--blanc);font-family:'Jost',sans-serif;font-size:14px;font-weight:600;
+  cursor:pointer;color:var(--vert-sapin);
+}
+.mode-btn.active{border-color:var(--vert-sapin);background:var(--vert-sapin);color:var(--blanc);}
+
+.summary-card{
+  background:var(--vert-sapin);color:var(--blanc);border-radius:18px;
+  padding:24px;position:sticky;top:90px;
+}
+.summary-card h2{color:var(--blanc);}
+.summary-line{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px;opacity:0.9;}
+.summary-line.total{
+  font-weight:700;font-size:18px;opacity:1;margin-top:14px;padding-top:14px;
+  border-top:1px solid rgba(255,255,255,0.2);
+}
+.summary-note{font-size:12.5px;opacity:0.75;margin-top:10px;}
+.summary-warning{
+  background:rgba(194,71,59,0.2);border:1px solid rgba(194,71,59,0.5);
+  border-radius:10px;padding:10px 12px;font-size:12.5px;margin-top:14px;
+}
+
+.free-picker{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.2);}
+.free-picker label{font-size:12.5px;opacity:0.85;display:block;margin-bottom:6px;}
+.free-picker select{
+  width:100%;padding:8px 10px;border-radius:8px;border:none;
+  font-family:'Jost',sans-serif;font-size:13.5px;margin-bottom:8px;color:var(--vert-sapin);
+}
+
+.btn{
+  display:inline-block;width:100%;padding:14px 26px;border-radius:999px;
+  font-size:15px;font-weight:700;text-decoration:none;border:none;cursor:pointer;
+  background:var(--or-deco);color:var(--vert-sapin);
+  font-family:'Jost',sans-serif;margin-top:18px;
+}
+.btn:disabled{opacity:0.5;cursor:not-allowed;}
+
+footer{padding:30px 0;text-align:center;font-size:12.5px;color:rgba(31,51,41,0.5);}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a href="../" class="brand-name">Le Goûter Français</a>
+    <a href="../" class="back-link">&larr; Retour au site</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1>Compose ta boîte</h1>
+    <p class="lede">Choisis tes cookies par 6 (ou 12). Pour chaque boîte de 6, on ajoute un 7<sup>e</sup> cookie offert au choix.</p>
+
+    <form id="order-form" action="https://formsubmit.co/contact@legouterfrancais.com" method="POST">
+      <input type="hidden" name="_subject" value="Nouvelle commande — Le Goûter Français">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_next" value="https://legouterfrancais.com/commande/merci.html">
+      <input type="hidden" name="Résumé de la commande" id="resume-field">
+
+      <div class="layout">
+        <div>
+          <h2 class="section-title">Nos 9 saveurs</h2>
+          <ul class="flavor-list" id="flavor-list"></ul>
+
+          <h2 class="section-title">Cueillette ou livraison ?</h2>
+          <div class="mode-toggle">
+            <button type="button" class="mode-btn active" data-mode="pickup">Cueillette à Limoilou</button>
+            <button type="button" class="mode-btn" data-mode="delivery">Livraison</button>
+          </div>
+          <div class="form-field" id="address-field" style="display:none;">
+            <label for="address">Adresse de livraison</label>
+            <textarea id="address" name="Adresse de livraison" placeholder="Numéro, rue, ville, code postal"></textarea>
+          </div>
+
+          <h2 class="section-title">Tes coordonnées</h2>
+          <div class="form-field">
+            <label for="name">Prénom et nom</label>
+            <input type="text" id="name" name="Nom" required>
+          </div>
+          <div class="form-field">
+            <label for="email">Courriel</label>
+            <input type="email" id="email" name="Courriel" required>
+          </div>
+          <div class="form-field">
+            <label for="phone">Téléphone</label>
+            <input type="tel" id="phone" name="Téléphone" required>
+          </div>
+          <div class="form-field">
+            <label for="notes">Un commentaire ? (allergies, créneau souhaité…)</label>
+            <textarea id="notes" name="Commentaire"></textarea>
+          </div>
+        </div>
+
+        <aside class="summary-card">
+          <h2 class="section-title">Ta commande</h2>
+          <div class="summary-line"><span>Cookies payants</span><span id="sum-count">0</span></div>
+          <div class="summary-line"><span>Sous-total</span><span id="sum-subtotal">0,00 $</span></div>
+          <div class="summary-line" id="sum-delivery-line" style="display:none;"><span>Livraison</span><span id="sum-delivery">0,00 $</span></div>
+          <div id="free-picker-wrap"></div>
+          <div class="summary-line total"><span>Total</span><span id="sum-total">0,00 $</span></div>
+          <div class="summary-warning" id="sum-warning" style="display:none;"></div>
+          <p class="summary-note">Paiement par virement Interac à la confirmation de ta commande par courriel.</p>
+          <button type="submit" class="btn" id="submit-btn" disabled>Envoyer ma commande</button>
+        </aside>
+      </div>
+    </form>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">Le Goûter Français — contact@legouterfrancais.com</div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+
+const FLAVORS = [
+  { key: "original",    name: "L'Authentique",    price: 5.00, img: "cookie-original.webp" },
+  { key: "troischoco",  name: "Triple Choco",      price: 5.00, img: "cookie-troischoco.webp" },
+  { key: "smores",      name: "Feu de Camp",       price: 5.00, img: "cookie-smores.webp" },
+  { key: "brookie",     name: "Brookie",           price: 5.50, img: "cookie-brookie.webp" },
+  { key: "framboise",   name: "Framboise",         price: 5.50, img: "cookie-framboise.webp" },
+  { key: "nutella",     name: "Choco Peanut",      price: 5.50, img: "cookie-nutella.webp" },
+  { key: "biscoff",     name: "Spéculoos",         price: 5.50, img: "cookie-biscoff.webp" },
+  { key: "erable",      name: "Cabane",            price: 6.00, img: "cookie-cabane.webp" },
+  { key: "bueno",       name: "Praliné",           price: 6.00, img: "cookie-bueno.webp" },
+];
+
+const DELIVERY_FEE = 5;
+const FREE_DELIVERY_THRESHOLD = 40;
+
+const qty = {};
+FLAVORS.forEach(f => qty[f.key] = 0);
+let mode = "pickup";
+let freeChoices = [];
+
+const list = document.getElementById("flavor-list");
+FLAVORS.forEach(f => {
+  const li = document.createElement("li");
+  li.className = "flavor-row";
+  li.innerHTML = `
+    <img class="flavor-thumb" src="../images/${f.img}" alt="" width="48" height="48">
+    <div class="flavor-info">
+      <div class="flavor-name">${f.name}</div>
+      <div class="flavor-price">${f.price.toFixed(2).replace(".", ",")} $</div>
+    </div>
+    <div class="stepper">
+      <button type="button" data-action="minus" data-key="${f.key}" aria-label="Retirer un ${f.name}">−</button>
+      <span class="qty" id="qty-${f.key}">0</span>
+      <button type="button" data-action="plus" data-key="${f.key}" aria-label="Ajouter un ${f.name}">+</button>
+    </div>
+  `;
+  list.appendChild(li);
+});
+
+function fmt(n){ return n.toFixed(2).replace(".", ",") + " $"; }
+
+function render(){
+  let count = 0, subtotal = 0;
+  FLAVORS.forEach(f => {
+    count += qty[f.key];
+    subtotal += qty[f.key] * f.price;
+    document.getElementById("qty-" + f.key).textContent = qty[f.key];
+  });
+
+  document.getElementById("sum-count").textContent = count;
+  document.getElementById("sum-subtotal").textContent = fmt(subtotal);
+
+  const warningEl = document.getElementById("sum-warning");
+  const isMultipleOf6 = count > 0 && count % 6 === 0;
+  if (count === 0){
+    warningEl.style.display = "none";
+  } else if (!isMultipleOf6){
+    warningEl.style.display = "block";
+    warningEl.textContent = "Le nombre de cookies payants doit être un multiple de 6 (actuellement " + count + ").";
+  } else {
+    warningEl.style.display = "none";
+  }
+
+  const freeCount = isMultipleOf6 ? count / 6 : 0;
+  if (freeChoices.length !== freeCount){
+    freeChoices = Array.from({ length: freeCount }, (_, i) => freeChoices[i] || FLAVORS[0].key);
+  }
+  const freeWrap = document.getElementById("free-picker-wrap");
+  if (freeCount > 0){
+    freeWrap.innerHTML = `<div class="free-picker"><label>Cookie${freeCount > 1 ? "s" : ""} offert${freeCount > 1 ? "s" : ""} (${freeCount})</label>` +
+      freeChoices.map((val, i) => `
+        <select data-free-index="${i}">
+          ${FLAVORS.map(f => `<option value="${f.key}" ${f.key === val ? "selected" : ""}>${f.name}</option>`).join("")}
+        </select>
+      `).join("") + `</div>`;
+    freeWrap.querySelectorAll("select[data-free-index]").forEach(sel => {
+      sel.addEventListener("change", () => {
+        freeChoices[Number(sel.dataset.freeIndex)] = sel.value;
+      });
+    });
+  } else {
+    freeWrap.innerHTML = "";
+  }
+
+  let deliveryFee = 0;
+  const deliveryLine = document.getElementById("sum-delivery-line");
+  if (mode === "delivery"){
+    deliveryLine.style.display = "flex";
+    deliveryFee = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
+    document.getElementById("sum-delivery").textContent = deliveryFee === 0 ? "Gratuite" : fmt(deliveryFee);
+  } else {
+    deliveryLine.style.display = "none";
+  }
+
+  const total = subtotal + deliveryFee;
+  document.getElementById("sum-total").textContent = fmt(total);
+
+  const addressField = document.getElementById("address-field");
+  const addressInput = document.getElementById("address");
+  addressField.style.display = mode === "delivery" ? "block" : "none";
+  addressInput.required = mode === "delivery";
+
+  const submitBtn = document.getElementById("submit-btn");
+  submitBtn.disabled = !isMultipleOf6;
+
+  return { count, subtotal, deliveryFee, total, freeCount };
+}
+
+list.addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-action]");
+  if (!btn) return;
+  const key = btn.dataset.key;
+  if (btn.dataset.action === "plus") qty[key]++;
+  if (btn.dataset.action === "minus") qty[key] = Math.max(0, qty[key] - 1);
+  render();
+});
+
+document.querySelectorAll(".mode-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    mode = btn.dataset.mode;
+    render();
+  });
+});
+
+document.getElementById("order-form").addEventListener("submit", () => {
+  const { count, subtotal, deliveryFee, total, freeCount } = render();
+  const lines = [];
+  FLAVORS.forEach(f => {
+    if (qty[f.key] > 0) lines.push(`${f.name} x${qty[f.key]} (${fmt(f.price * qty[f.key])})`);
+  });
+  if (freeCount > 0){
+    const freeNames = freeChoices.map(key => FLAVORS.find(f => f.key === key).name);
+    lines.push(`Offerts (${freeCount}) : ${freeNames.join(", ")}`);
+  }
+  lines.push(`Mode : ${mode === "delivery" ? "Livraison" : "Cueillette à Limoilou"}`);
+  lines.push(`Sous-total : ${fmt(subtotal)}`);
+  if (mode === "delivery") lines.push(`Livraison : ${deliveryFee === 0 ? "Gratuite" : fmt(deliveryFee)}`);
+  lines.push(`Total : ${fmt(total)}`);
+  document.getElementById("resume-field").value = lines.join("\n");
+});
+
+render();
+})();
+</script>
+</body>
+</html>
