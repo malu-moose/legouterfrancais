@@ -154,7 +154,7 @@ footer{padding:30px 0;text-align:center;font-size:12.5px;color:rgba(31,51,41,0.5
 <main>
   <div class="wrap">
     <h1>Compose ta boîte</h1>
-    <p class="lede">Choisis tes cookies par 6 (ou 12). Pour chaque boîte de 6, on ajoute un 7<sup>e</sup> cookie offert au choix.</p>
+    <p class="lede">Choisis tes cookies comme tu veux. Pour chaque tranche de 6 cookies achetés, on ajoute un cookie offert au choix.</p>
 
     <form id="order-form" action="https://formsubmit.co/contact@legouterfrancais.com" method="POST">
       <input type="hidden" name="_subject" value="Nouvelle commande — Le Goûter Français">
@@ -203,6 +203,8 @@ footer{padding:30px 0;text-align:center;font-size:12.5px;color:rgba(31,51,41,0.5
           <div class="summary-line"><span>Sous-total</span><span id="sum-subtotal">0,00 $</span></div>
           <div class="summary-line" id="sum-delivery-line" style="display:none;"><span>Livraison</span><span id="sum-delivery">0,00 $</span></div>
           <div id="free-picker-wrap"></div>
+          <div class="summary-line"><span>TPS (5 %)</span><span id="sum-gst">0,00 $</span></div>
+          <div class="summary-line"><span>TVQ (9,975 %)</span><span id="sum-qst">0,00 $</span></div>
           <div class="summary-line total"><span>Total</span><span id="sum-total">0,00 $</span></div>
           <div class="summary-warning" id="sum-warning" style="display:none;"></div>
           <p class="summary-note">Paiement par virement Interac à la confirmation de ta commande par courriel.</p>
@@ -235,6 +237,8 @@ const FLAVORS = [
 
 const DELIVERY_FEE = 5;
 const FREE_DELIVERY_THRESHOLD = 40;
+const GST_RATE = 0.05;
+const QST_RATE = 0.09975;
 
 const qty = {};
 FLAVORS.forEach(f => qty[f.key] = 0);
@@ -274,17 +278,9 @@ function render(){
   document.getElementById("sum-subtotal").textContent = fmt(subtotal);
 
   const warningEl = document.getElementById("sum-warning");
-  const isMultipleOf6 = count > 0 && count % 6 === 0;
-  if (count === 0){
-    warningEl.style.display = "none";
-  } else if (!isMultipleOf6){
-    warningEl.style.display = "block";
-    warningEl.textContent = "Le nombre de cookies payants doit être un multiple de 6 (actuellement " + count + ").";
-  } else {
-    warningEl.style.display = "none";
-  }
+  warningEl.style.display = "none";
 
-  const freeCount = isMultipleOf6 ? count / 6 : 0;
+  const freeCount = Math.floor(count / 6);
   if (freeChoices.length !== freeCount){
     freeChoices = Array.from({ length: freeCount }, (_, i) => freeChoices[i] || FLAVORS[0].key);
   }
@@ -315,7 +311,13 @@ function render(){
     deliveryLine.style.display = "none";
   }
 
-  const total = subtotal + deliveryFee;
+  const taxable = subtotal + deliveryFee;
+  const gst = taxable * GST_RATE;
+  const qst = taxable * QST_RATE;
+  document.getElementById("sum-gst").textContent = fmt(gst);
+  document.getElementById("sum-qst").textContent = fmt(qst);
+
+  const total = taxable + gst + qst;
   document.getElementById("sum-total").textContent = fmt(total);
 
   const addressField = document.getElementById("address-field");
@@ -324,9 +326,9 @@ function render(){
   addressInput.required = mode === "delivery";
 
   const submitBtn = document.getElementById("submit-btn");
-  submitBtn.disabled = !isMultipleOf6;
+  submitBtn.disabled = count === 0;
 
-  return { count, subtotal, deliveryFee, total, freeCount };
+  return { count, subtotal, deliveryFee, gst, qst, total, freeCount };
 }
 
 list.addEventListener("click", (e) => {
@@ -348,7 +350,7 @@ document.querySelectorAll(".mode-btn").forEach(btn => {
 });
 
 document.getElementById("order-form").addEventListener("submit", () => {
-  const { count, subtotal, deliveryFee, total, freeCount } = render();
+  const { count, subtotal, deliveryFee, gst, qst, total, freeCount } = render();
   const lines = [];
   FLAVORS.forEach(f => {
     if (qty[f.key] > 0) lines.push(`${f.name} x${qty[f.key]} (${fmt(f.price * qty[f.key])})`);
@@ -360,6 +362,8 @@ document.getElementById("order-form").addEventListener("submit", () => {
   lines.push(`Mode : ${mode === "delivery" ? "Livraison" : "Cueillette à Limoilou"}`);
   lines.push(`Sous-total : ${fmt(subtotal)}`);
   if (mode === "delivery") lines.push(`Livraison : ${deliveryFee === 0 ? "Gratuite" : fmt(deliveryFee)}`);
+  lines.push(`TPS (5 %) : ${fmt(gst)}`);
+  lines.push(`TVQ (9,975 %) : ${fmt(qst)}`);
   lines.push(`Total : ${fmt(total)}`);
   document.getElementById("resume-field").value = lines.join("\n");
 });
