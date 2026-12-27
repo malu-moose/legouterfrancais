@@ -97,14 +97,17 @@ function envoyerCourrielMultipart(
         . "MIME-Version: 1.0\r\n"
         . "Content-Type: multipart/alternative; boundary=\"" . $frontiere . "\"";
 
+    // quoted-printable (et non 8bit) : découpe automatiquement les lignes
+    // trop longues, qui faisaient rejeter le message par le serveur
+    // distant ("message has lines too long for transport").
     $corps = "--" . $frontiere . "\r\n"
         . "Content-Type: text/plain; charset=UTF-8\r\n"
-        . "Content-Transfer-Encoding: 8bit\r\n\r\n"
-        . $texteBrut . "\r\n\r\n"
+        . "Content-Transfer-Encoding: quoted-printable\r\n\r\n"
+        . quoted_printable_encode($texteBrut) . "\r\n\r\n"
         . "--" . $frontiere . "\r\n"
         . "Content-Type: text/html; charset=UTF-8\r\n"
-        . "Content-Transfer-Encoding: 8bit\r\n\r\n"
-        . $html . "\r\n\r\n"
+        . "Content-Transfer-Encoding: quoted-printable\r\n\r\n"
+        . quoted_printable_encode($html) . "\r\n\r\n"
         . "--" . $frontiere . "--";
 
     return @mail($destinataire, encoderEnTeteUtf8($sujet), $corps, $entetes);
@@ -444,9 +447,10 @@ $corpsProprio = "Nouvelle commande reçue le " . $dateCommande . "\n\n"
 
 $headersProprio = "From: " . formatAdresseEnTete($siteName, $noReplyFrom) . "\r\n"
     . "Reply-To: " . formatAdresseEnTete($nom, $courriel) . "\r\n"
-    . "Content-Type: text/plain; charset=UTF-8";
+    . "Content-Type: text/plain; charset=UTF-8\r\n"
+    . "Content-Transfer-Encoding: quoted-printable";
 
-$succesMailProprio = @mail($toOwner, encoderEnTeteUtf8($sujetProprio), $corpsProprio, $headersProprio);
+$succesMailProprio = @mail($toOwner, encoderEnTeteUtf8($sujetProprio), quoted_printable_encode($corpsProprio), $headersProprio);
 if (!$succesMailProprio) {
     journaliserErreur($erreursLog, "Échec de mail() pour la notification au propriétaire (destinataire : " . $toOwner . ").");
 }
