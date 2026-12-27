@@ -204,6 +204,7 @@ footer{padding:30px 0;text-align:center;font-size:12.5px;color:rgba(31,51,41,0.5
           <div id="free-picker-wrap"></div>
           <div class="summary-line"><span>TPS (5 %)</span><span id="sum-gst">0,00 $</span></div>
           <div class="summary-line"><span>TVQ (9,975 %)</span><span id="sum-qst">0,00 $</span></div>
+          <p class="summary-note" id="tax-note" style="display:none;">Non taxable (6 cookies ou plus).</p>
           <div class="summary-line total"><span>Total</span><span id="sum-total">0,00 $</span></div>
           <div class="summary-warning" id="sum-warning" style="display:none;"></div>
           <p class="summary-note">Paiement par virement Interac à la confirmation de ta commande par courriel.</p>
@@ -310,13 +311,24 @@ function render(){
     deliveryLine.style.display = "none";
   }
 
-  const taxable = subtotal + deliveryFee;
-  const gst = taxable * GST_RATE;
-  const qst = taxable * QST_RATE;
+  // Règle TPS/TVQ sur les produits de boulangerie : non taxables à partir
+  // de 6 unités vendues ensemble ; taxables en deçà (1 à 5 cookies).
+  const cookiesTaxable = count >= 1 && count <= 5;
+  const taxBase = (cookiesTaxable ? subtotal : 0) + deliveryFee;
+  const gst = taxBase * GST_RATE;
+  const qst = taxBase * QST_RATE;
   document.getElementById("sum-gst").textContent = fmt(gst);
   document.getElementById("sum-qst").textContent = fmt(qst);
 
-  const total = taxable + gst + qst;
+  const taxNoteEl = document.getElementById("tax-note");
+  if (count >= 6){
+    taxNoteEl.style.display = "block";
+    taxNoteEl.textContent = "Non taxable (6 cookies ou plus).";
+  } else {
+    taxNoteEl.style.display = "none";
+  }
+
+  const total = subtotal + deliveryFee + gst + qst;
   document.getElementById("sum-total").textContent = fmt(total);
 
   const addressField = document.getElementById("address-field");
@@ -363,6 +375,7 @@ document.getElementById("order-form").addEventListener("submit", () => {
   if (mode === "delivery") lines.push(`Livraison : ${deliveryFee === 0 ? "Gratuite" : fmt(deliveryFee)}`);
   lines.push(`TPS (5 %) : ${fmt(gst)}`);
   lines.push(`TVQ (9,975 %) : ${fmt(qst)}`);
+  if (count >= 6) lines.push(`(Non taxable : 6 cookies ou plus)`);
   lines.push(`Total : ${fmt(total)}`);
   document.getElementById("resume-field").value = lines.join("\n");
 });
