@@ -38,6 +38,24 @@ function nettoyerEnTete(string $valeur): string {
     return str_replace(["\r", "\n"], "", $valeur);
 }
 
+/**
+ * Encode un sujet ou un nom affiché pour un en-tête de courriel (Subject,
+ * From, Reply-To). mail() n'encode pas l'UTF-8 automatiquement : un accent
+ * ou un tiret long non encodé fait rejeter le message par le serveur
+ * destinataire ("550 Subject contains invalid characters").
+ */
+function encoderEnTeteUtf8(string $texte): string {
+    $texte = nettoyerEnTete($texte);
+    if ($texte === "" || mb_check_encoding($texte, "ASCII")) {
+        return $texte;
+    }
+    return "=?UTF-8?B?" . base64_encode($texte) . "?=";
+}
+
+function formatAdresseEnTete(string $nomAffiche, string $email): string {
+    return encoderEnTeteUtf8($nomAffiche) . " <" . $email . ">";
+}
+
 function e(string $valeur): string {
     return htmlspecialchars($valeur, ENT_QUOTES, "UTF-8");
 }
@@ -89,7 +107,7 @@ function envoyerCourrielMultipart(
         . $html . "\r\n\r\n"
         . "--" . $frontiere . "--";
 
-    return @mail($destinataire, $sujet, $corps, $entetes);
+    return @mail($destinataire, encoderEnTeteUtf8($sujet), $corps, $entetes);
 }
 
 /**
@@ -424,11 +442,11 @@ $corpsProprio = "Nouvelle commande reçue le " . $dateCommande . "\n\n"
     . "\n--- Détail de la commande ---\n" . $resume . "\n"
     . ($commentaire !== "" ? "\nCommentaire du client : " . $commentaire . "\n" : "");
 
-$headersProprio = "From: " . $siteName . " <" . $noReplyFrom . ">\r\n"
-    . "Reply-To: " . $nom . " <" . $courriel . ">\r\n"
+$headersProprio = "From: " . formatAdresseEnTete($siteName, $noReplyFrom) . "\r\n"
+    . "Reply-To: " . formatAdresseEnTete($nom, $courriel) . "\r\n"
     . "Content-Type: text/plain; charset=UTF-8";
 
-$succesMailProprio = @mail($toOwner, $sujetProprio, $corpsProprio, $headersProprio);
+$succesMailProprio = @mail($toOwner, encoderEnTeteUtf8($sujetProprio), $corpsProprio, $headersProprio);
 if (!$succesMailProprio) {
     journaliserErreur($erreursLog, "Échec de mail() pour la notification au propriétaire (destinataire : " . $toOwner . ").");
 }
@@ -472,7 +490,7 @@ $succesMailClient = envoyerCourrielMultipart(
     $sujetClient,
     $corpsClientTexte,
     $corpsClientHtml,
-    $siteName . " <" . $noReplyFrom . ">",
+    formatAdresseEnTete($siteName, $noReplyFrom),
     $toOwner
 );
 if (!$succesMailClient) {
