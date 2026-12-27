@@ -418,7 +418,10 @@ $headersProprio = "From: " . $siteName . " <" . $noReplyFrom . ">\r\n"
     . "Reply-To: " . $nom . " <" . $courriel . ">\r\n"
     . "Content-Type: text/plain; charset=UTF-8";
 
-@mail($toOwner, $sujetProprio, $corpsProprio, $headersProprio);
+$succesMailProprio = @mail($toOwner, $sujetProprio, $corpsProprio, $headersProprio);
+if (!$succesMailProprio) {
+    journaliserErreur($erreursLog, "Échec de mail() pour la notification au propriétaire (destinataire : " . $toOwner . ").");
+}
 
 // ---------- 2) Reçu automatique au client (HTML soigné + repli texte) ----------
 $sujetClient = "Ta commande chez " . $siteName;
@@ -454,7 +457,7 @@ $corpsClientHtml = construireRecuHtml(
     $siteUrl
 );
 
-envoyerCourrielMultipart(
+$succesMailClient = envoyerCourrielMultipart(
     $courriel,
     $sujetClient,
     $corpsClientTexte,
@@ -462,6 +465,9 @@ envoyerCourrielMultipart(
     $siteName . " <" . $noReplyFrom . ">",
     $toOwner
 );
+if (!$succesMailClient) {
+    journaliserErreur($erreursLog, "Échec de mail() pour le reçu au client (destinataire : " . $courriel . ").");
+}
 
 // ---------- 3) Journal des commandes (CSV, dossier protégé par .htaccess) ----------
 // Format inchangé : mêmes colonnes qu'avant l'ajout de Google Sheets.
