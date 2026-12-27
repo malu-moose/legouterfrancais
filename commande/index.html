@@ -202,8 +202,10 @@ footer{padding:30px 0;text-align:center;font-size:12.5px;color:rgba(31,51,41,0.5
           <div class="summary-line"><span>Sous-total</span><span id="sum-subtotal">0,00 $</span></div>
           <div class="summary-line" id="sum-delivery-line" style="display:none;"><span>Livraison</span><span id="sum-delivery">0,00 $</span></div>
           <div id="free-picker-wrap"></div>
-          <div class="summary-line"><span>TPS (5 %)</span><span id="sum-gst">0,00 $</span></div>
-          <div class="summary-line"><span>TVQ (9,975 %)</span><span id="sum-qst">0,00 $</span></div>
+          <div id="tax-lines">
+            <div class="summary-line"><span>TPS (5 %)</span><span id="sum-gst">0,00 $</span></div>
+            <div class="summary-line"><span>TVQ (9,975 %)</span><span id="sum-qst">0,00 $</span></div>
+          </div>
           <p class="summary-note" id="tax-note" style="display:none;">Non taxable (6 cookies ou plus).</p>
           <div class="summary-line total"><span>Total</span><span id="sum-total">0,00 $</span></div>
           <div class="summary-warning" id="sum-warning" style="display:none;"></div>
@@ -319,6 +321,7 @@ function render(){
   const qst = taxBase * QST_RATE;
   document.getElementById("sum-gst").textContent = fmt(gst);
   document.getElementById("sum-qst").textContent = fmt(qst);
+  document.getElementById("tax-lines").style.display = count <= 5 ? "block" : "none";
 
   const taxNoteEl = document.getElementById("tax-note");
   if (count >= 6){
