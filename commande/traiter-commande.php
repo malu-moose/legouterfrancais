@@ -5,13 +5,20 @@ declare(strict_types=1);
  * Traite le formulaire de /commande/ :
  *  1) notifie Le Goûter Français par courriel (texte brut) avec le détail complet,
  *  2) envoie un reçu automatique soigné (HTML + repli texte) au client,
- *  3) journalise la commande dans data/commandes.csv (dossier protégé).
+ *  3) journalise la commande dans data/commandes.csv (dossier protégé),
+ *  4) envoie la commande à la feuille Google Sheets "Commandes site" via
+ *     l'application Web Apps Script (voir google-apps-script/commandes-sheet.gs).
+ *
+ * Les taxes (TPS/TVQ) sont pilotées par config-fiscal.json (réglage public,
+ * sans secret). Tant que TAXES_ACTIVES vaut false, aucune taxe n'est
+ * calculée ni affichée nulle part (site, reçu, courriel, feuille).
  */
 
 $toOwner = "contact@legouterfrancais.com";
 $siteName = "Le Goûter Français";
 $noReplyFrom = "no-reply@legouterfrancais.com";
 $logFile = __DIR__ . "/data/commandes.csv";
+$erreursLog = __DIR__ . "/data/erreurs.log";
 $siteUrl = "https://legouterfrancais.com";
 
 function champ(string $cle): string {
@@ -33,6 +40,25 @@ function nettoyerEnTete(string $valeur): string {
 
 function e(string $valeur): string {
     return htmlspecialchars($valeur, ENT_QUOTES, "UTF-8");
+}
+
+function montantVersFloat(string $valeurFormatee): float {
+    // "12,34 $" -> 12.34 ; "Gratuite" ou "" -> 0.0
+    $nettoye = str_replace([" $", "\xc2\xa0", " "], "", $valeurFormatee);
+    $nettoye = str_replace(",", ".", $nettoye);
+    return is_numeric($nettoye) ? (float)$nettoye : 0.0;
+}
+
+function formatMontant(float $valeur): string {
+    return number_format($valeur, 2, ",", "") . " $";
+}
+
+function journaliserErreur(string $fichier, string $message): void {
+    $dossier = dirname($fichier);
+    if (!is_dir($dossier)) {
+        @mkdir($dossier, 0755, true);
+    }
+    @file_put_contents($fichier, date("Y-m-d H:i:s") . " — " . $message . "\n", FILE_APPEND);
 }
 
 /**
@@ -67,6 +93,64 @@ function envoyerCourrielMultipart(
 }
 
 /**
+ * Envoie la commande à la feuille Google Sheets via l'application Web
+ * Apps Script. N'échoue jamais la commande : une erreur est seulement
+ * journalisée (voir data/erreurs.log).
+ */
+function envoyerCommandeVersSheet(string $url, string $jeton, array $donnees, string $fichierErreurs): void {
+    if ($url === "" || $jeton === "") {
+        return; // Pas encore configuré : on ignore silencieusement.
+    }
+
+    $corpsJson = json_encode(array_merge($donnees, ["jeton" => $jeton]), JSON_UNESCAPED_UNICODE);
+    if ($corpsJson === false) {
+        journaliserErreur($fichierErreurs, "Échec d'encodage JSON pour l'envoi vers Google Sheet.");
+        return;
+    }
+
+    $succes = false;
+    $messageErreur = "";
+
+    if (function_exists("curl_init")) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $corpsJson,
+            CURLOPT_HTTPHEADER => ["Content-Type: application/json"],
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_TIMEOUT => 6,
+        ]);
+        $reponse = curl_exec($ch);
+        if ($reponse === false) {
+            $messageErreur = "cURL : " . curl_error($ch);
+        } else {
+            $succes = true;
+        }
+        curl_close($ch);
+    } else {
+        $contexte = stream_context_create([
+            "http" => [
+                "method" => "POST",
+                "header" => "Content-Type: application/json\r\n",
+                "content" => $corpsJson,
+                "timeout" => 6,
+                "ignore_errors" => true,
+            ],
+        ]);
+        $reponse = @file_get_contents($url, false, $contexte);
+        $succes = $reponse !== false;
+        if (!$succes) {
+            $messageErreur = "file_get_contents (pas de cURL disponible sur ce serveur).";
+        }
+    }
+
+    if (!$succes) {
+        journaliserErreur($fichierErreurs, "Échec d'envoi de la commande vers Google Sheet : " . $messageErreur);
+    }
+}
+
+/**
  * Construit le reçu HTML soigné envoyé au client, dans les couleurs et la
  * typographie du site (vert sapin / or / crème, serif italique pour les titres).
  *
@@ -87,6 +171,9 @@ function construireRecuHtml(
     bool $cookiesNonTaxables,
     bool $afficherTaxes,
     string $total,
+    bool $taxesActives,
+    string $tpsNumero,
+    string $tvqNumero,
     string $siteName,
     string $siteUrl
 ): string {
@@ -137,6 +224,16 @@ function construireRecuHtml(
     $blocCommentaire = $commentaire !== ""
         ? '<tr><td style="padding:0 40px 28px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F1E6;border-radius:12px;"><tr><td style="padding:16px 20px;font-family:Arial,Helvetica,sans-serif;font-size:13.5px;color:#2C4A3B;line-height:1.6;"><strong>Ton commentaire :</strong><br>' . nl2br(e($commentaire)) . '</td></tr></table></td></tr>'
         : "";
+
+    $blocNumerosTaxes = "";
+    if ($taxesActives && ($tpsNumero !== "" || $tvqNumero !== "")) {
+        $blocNumerosTaxes = '<tr><td style="padding:0 40px 28px;text-align:center;">'
+            . '<p style="font-family:Arial,Helvetica,sans-serif;font-size:11.5px;color:rgba(31,51,41,0.55);margin:0;">'
+            . ($tpsNumero !== "" ? "N&deg; TPS : " . e($tpsNumero) : "")
+            . ($tpsNumero !== "" && $tvqNumero !== "" ? " &nbsp;&middot;&nbsp; " : "")
+            . ($tvqNumero !== "" ? "N&deg; TVQ : " . e($tvqNumero) : "")
+            . '</p></td></tr>';
+    }
 
     $creneauMot = (strpos($modeTexte, "Livraison") !== false) ? "livraison" : "cueillette";
     $annee = date("Y");
@@ -195,6 +292,7 @@ function construireRecuHtml(
   </td></tr>
 
   {$blocCommentaire}
+  {$blocNumerosTaxes}
 
   <tr><td style="padding:28px 40px 36px;text-align:center;">
     <p style="font-family:Arial,Helvetica,sans-serif;font-size:13.5px;color:#2C4A3B;margin:0;line-height:1.6;">À très vite,<br><span style="font-family:Georgia,'Times New Roman',serif;font-style:italic;">L'équipe {$siteName}</span></p>
@@ -241,9 +339,6 @@ $resume = champ("resume");
 $nombreCookies = champ("nombre_cookies");
 $sousTotal = champ("sous_total");
 $livraison = champ("livraison");
-$tps = champ("tps");
-$tvq = champ("tvq");
-$total = champ("total");
 
 $articlesBruts = tableauChamp("articles");
 $offerts = tableauChamp("offerts");
@@ -263,15 +358,50 @@ if ($nom === "" || !$courriel || $telephone === "" || $resume === "") {
 $modeTexte = $mode === "delivery" ? "Livraison" : "Cueillette à Limoilou";
 $dateCommande = date("Y-m-d H:i:s");
 
-function montantVersFloat(string $valeurFormatee): float {
-    // "12,34 $" -> 12.34 ; "Gratuite" ou "" -> 0.0
-    $nettoye = str_replace([" $", "\xc2\xa0", " "], "", $valeurFormatee);
-    $nettoye = str_replace(",", ".", $nettoye);
-    return is_numeric($nettoye) ? (float)$nettoye : 0.0;
+// ---------- Réglage fiscal (public, sans secret) ----------
+$configFiscalPath = __DIR__ . "/config-fiscal.json";
+$configFiscal = [];
+if (is_file($configFiscalPath)) {
+    $contenu = file_get_contents($configFiscalPath);
+    $decode = $contenu !== false ? json_decode($contenu, true) : null;
+    if (is_array($decode)) {
+        $configFiscal = $decode;
+    }
 }
+$taxesActives = (bool)($configFiscal["TAXES_ACTIVES"] ?? false);
+$tpsNumero = (string)($configFiscal["TPS_NUMERO"] ?? "");
+$tvqNumero = (string)($configFiscal["TVQ_NUMERO"] ?? "");
+$dateActivationTvq = (string)($configFiscal["DATE_ACTIVATION_TVQ"] ?? "");
 
-$cookiesNonTaxables = ((int)$nombreCookies) >= 6;
-$afficherTaxes = (montantVersFloat($tps) + montantVersFloat($tvq)) > 0.001;
+// ---------- Calcul des taxes, recalculé côté serveur (jamais de confiance
+// aveugle dans les montants envoyés par le navigateur) ----------
+$sousTotalFloat = montantVersFloat($sousTotal);
+$livraisonFloat = montantVersFloat($livraison);
+$nbPayes = (int)$nombreCookies;
+$nbOfferts = count($offerts);
+
+$cookiesTaxables = $taxesActives && $nbPayes >= 1 && $nbPayes <= 5;
+$taxBase = ($cookiesTaxables ? $sousTotalFloat : 0.0) + ($taxesActives ? $livraisonFloat : 0.0);
+$gstFloat = $taxesActives ? round($taxBase * 0.05, 2) : 0.0;
+
+$qstActive = false;
+if ($taxesActives && $dateActivationTvq !== "") {
+    try {
+        $qstActive = (new DateTime("now")) >= (new DateTime($dateActivationTvq));
+    } catch (Exception $e) {
+        $qstActive = false;
+    }
+}
+$qstFloat = $qstActive ? round($taxBase * 0.09975, 2) : 0.0;
+
+$totalFloat = $sousTotalFloat + $livraisonFloat + $gstFloat + $qstFloat;
+
+$tps = formatMontant($gstFloat);
+$tvq = formatMontant($qstFloat);
+$total = formatMontant($totalFloat);
+
+$cookiesNonTaxables = $taxesActives && $nbPayes >= 6;
+$afficherTaxes = ($gstFloat + $qstFloat) > 0.001;
 
 // ---------- 1) Notification à la boulangerie (texte brut, pour un coup d'œil rapide) ----------
 $sujetProprio = "Nouvelle commande — " . $nom;
@@ -317,6 +447,9 @@ $corpsClientHtml = construireRecuHtml(
     $cookiesNonTaxables,
     $afficherTaxes,
     $total,
+    $taxesActives,
+    $tpsNumero,
+    $tvqNumero,
     $siteName,
     $siteUrl
 );
@@ -331,6 +464,7 @@ envoyerCourrielMultipart(
 );
 
 // ---------- 3) Journal des commandes (CSV, dossier protégé par .htaccess) ----------
+// Format inchangé : mêmes colonnes qu'avant l'ajout de Google Sheets.
 $dossierData = __DIR__ . "/data";
 if (!is_dir($dossierData)) {
     @mkdir($dossierData, 0755, true);
@@ -352,6 +486,29 @@ if ($fh) {
     ], ";");
     fclose($fh);
 }
+
+// ---------- 4) Envoi vers Google Sheets (après le CSV, jamais bloquant) ----------
+$configSecretPath = dirname(__DIR__, 2) . "/lgf-config.php";
+$configSecret = is_file($configSecretPath) ? (include $configSecretPath) : [];
+$sheetWebhookUrl = is_array($configSecret) ? (string)($configSecret["sheet_webhook_url"] ?? "") : "";
+$sheetToken = is_array($configSecret) ? (string)($configSecret["sheet_token"] ?? "") : "";
+
+$numeroCommande = "GF-" . date("ymdHis") . "-" . strtoupper(bin2hex(random_bytes(2)));
+
+envoyerCommandeVersSheet($sheetWebhookUrl, $sheetToken, [
+    "date" => $dateCommande,
+    "numeroCommande" => $numeroCommande,
+    "client" => $nom,
+    "courriel" => $courriel,
+    "mode" => $modeTexte,
+    "detail" => $resume,
+    "nbPayes" => $nbPayes,
+    "nbOfferts" => $nbOfferts,
+    "sousTotal" => $sousTotalFloat,
+    "tps" => $gstFloat,
+    "tvq" => $qstFloat,
+    "total" => $totalFloat,
+], $erreursLog);
 
 header("Location: merci.html");
 exit;

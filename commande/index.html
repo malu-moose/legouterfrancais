@@ -247,6 +247,10 @@ const FREE_DELIVERY_THRESHOLD = 40;
 const GST_RATE = 0.05;
 const QST_RATE = 0.09975;
 
+// Réglage fiscal partagé avec le serveur (commande/config-fiscal.json).
+// Tant que TAXES_ACTIVES est à false, aucune taxe n'est calculée ni affichée.
+let FISCAL = { TAXES_ACTIVES: false, DATE_ACTIVATION_TVQ: null };
+
 const qty = {};
 FLAVORS.forEach(f => qty[f.key] = 0);
 let mode = "pickup";
@@ -319,19 +323,23 @@ function render(){
   }
 
   // Règle TPS/TVQ sur les produits de boulangerie : non taxables à partir
-  // de 6 unités vendues ensemble ; taxables en deçà (1 à 5 cookies).
-  const cookiesTaxable = count >= 1 && count <= 5;
-  const taxBase = (cookiesTaxable ? subtotal : 0) + deliveryFee;
+  // de 6 unités payées vendues ensemble ; taxables en deçà (1 à 5 cookies).
+  // Le cookie offert n'est jamais taxé et ne compte pas dans les 6.
+  // Tant que l'entreprise n'est pas inscrite aux taxes (TAXES_ACTIVES=false
+  // dans config-fiscal.json), aucune taxe n'est calculée ni affichée.
+  const cookiesTaxable = FISCAL.TAXES_ACTIVES && count >= 1 && count <= 5;
+  const taxBase = (cookiesTaxable ? subtotal : 0) + (FISCAL.TAXES_ACTIVES ? deliveryFee : 0);
+  const qstActive = FISCAL.TAXES_ACTIVES && FISCAL.DATE_ACTIVATION_TVQ && Date.now() >= FISCAL.DATE_ACTIVATION_TVQ;
   const gst = taxBase * GST_RATE;
-  const qst = taxBase * QST_RATE;
+  const qst = qstActive ? taxBase * QST_RATE : 0;
   document.getElementById("sum-gst").textContent = fmt(gst);
   document.getElementById("sum-qst").textContent = fmt(qst);
   // Les lignes de taxe ne s'affichent que s'il y a vraiment une taxe à payer
   // (ex. livraison taxable même quand les cookies ne le sont plus à 6+).
-  document.getElementById("tax-lines").style.display = taxBase > 0 ? "block" : "none";
+  document.getElementById("tax-lines").style.display = (gst + qst) > 0 ? "block" : "none";
 
   const taxNoteEl = document.getElementById("tax-note");
-  if (count >= 6){
+  if (FISCAL.TAXES_ACTIVES && count >= 6){
     taxNoteEl.style.display = "block";
     taxNoteEl.textContent = "Cookies non taxables (6 ou plus)" + (deliveryFee > 0 ? " — seule la livraison est taxée." : ".");
   } else {
@@ -384,9 +392,13 @@ document.getElementById("order-form").addEventListener("submit", () => {
   lines.push(`Mode : ${mode === "delivery" ? "Livraison" : "Cueillette à Limoilou"}`);
   lines.push(`Sous-total : ${fmt(subtotal)}`);
   if (mode === "delivery") lines.push(`Livraison : ${deliveryFee === 0 ? "Gratuite" : fmt(deliveryFee)}`);
-  lines.push(`TPS (5 %) : ${fmt(gst)}`);
-  lines.push(`TVQ (9,975 %) : ${fmt(qst)}`);
-  if (count >= 6) lines.push(`(Cookies non taxables : 6 ou plus${deliveryFee > 0 ? " — seule la livraison est taxée" : ""})`);
+  if (FISCAL.TAXES_ACTIVES){
+    if (gst + qst > 0){
+      lines.push(`TPS (5 %) : ${fmt(gst)}`);
+      lines.push(`TVQ (9,975 %) : ${fmt(qst)}`);
+    }
+    if (count >= 6) lines.push(`(Cookies non taxables : 6 ou plus${deliveryFee > 0 ? " — seule la livraison est taxée" : ""})`);
+  }
   lines.push(`Total : ${fmt(total)}`);
   document.getElementById("resume-field").value = lines.join("\n");
 
@@ -420,6 +432,20 @@ document.getElementById("order-form").addEventListener("submit", () => {
 });
 
 render();
+
+// Charge le réglage fiscal public (non secret) et relance l'affichage une
+// fois connu. Tant qu'il n'est pas chargé, aucune taxe n'est affichée.
+fetch("config-fiscal.json", { cache: "no-store" })
+  .then(r => r.ok ? r.json() : null)
+  .then(cfg => {
+    if (!cfg) return;
+    FISCAL = {
+      TAXES_ACTIVES: !!cfg.TAXES_ACTIVES,
+      DATE_ACTIVATION_TVQ: cfg.DATE_ACTIVATION_TVQ ? new Date(cfg.DATE_ACTIVATION_TVQ + "T00:00:00-05:00").getTime() : null,
+    };
+    render();
+  })
+  .catch(() => {});
 })();
 </script>
 </body>
