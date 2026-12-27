@@ -108,7 +108,7 @@ function envoyerCommandeVersSheet(string $url, string $jeton, array $donnees, st
         return;
     }
 
-    $succes = false;
+    $reponse = false;
     $messageErreur = "";
 
     if (function_exists("curl_init")) {
@@ -119,13 +119,11 @@ function envoyerCommandeVersSheet(string $url, string $jeton, array $donnees, st
             CURLOPT_HTTPHEADER => ["Content-Type: application/json"],
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_TIMEOUT => 6,
+            CURLOPT_TIMEOUT => 10,
         ]);
         $reponse = curl_exec($ch);
         if ($reponse === false) {
             $messageErreur = "cURL : " . curl_error($ch);
-        } else {
-            $succes = true;
         }
         curl_close($ch);
     } else {
@@ -134,19 +132,31 @@ function envoyerCommandeVersSheet(string $url, string $jeton, array $donnees, st
                 "method" => "POST",
                 "header" => "Content-Type: application/json\r\n",
                 "content" => $corpsJson,
-                "timeout" => 6,
+                "timeout" => 10,
                 "ignore_errors" => true,
             ],
         ]);
         $reponse = @file_get_contents($url, false, $contexte);
-        $succes = $reponse !== false;
-        if (!$succes) {
+        if ($reponse === false) {
             $messageErreur = "file_get_contents (pas de cURL disponible sur ce serveur).";
         }
     }
 
-    if (!$succes) {
+    if ($reponse === false) {
         journaliserErreur($fichierErreurs, "Échec d'envoi de la commande vers Google Sheet : " . $messageErreur);
+        return;
+    }
+
+    // La requête HTTP a abouti, mais ça ne veut pas dire qu'Apps Script a
+    // réellement écrit la ligne (jeton refusé, redirection vers une page de
+    // connexion Google si le déploiement n'est pas "Anyone", erreur interne
+    // du script...) : on vérifie le contenu réel de la réponse.
+    $donneesReponse = json_decode((string)$reponse, true);
+    if (!is_array($donneesReponse) || ($donneesReponse["ok"] ?? false) !== true) {
+        journaliserErreur(
+            $fichierErreurs,
+            "Google Sheet a répondu sans confirmer l'écriture. Réponse reçue : " . substr((string)$reponse, 0, 500)
+        );
     }
 }
 
