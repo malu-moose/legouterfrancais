@@ -155,12 +155,17 @@ footer{padding:30px 0;text-align:center;font-size:12.5px;color:rgba(31,51,41,0.5
     <h1>Compose ta boîte</h1>
     <p class="lede">Choisis tes cookies comme tu veux. Pour chaque tranche de 6 cookies achetés, on ajoute un cookie offert au choix.</p>
 
-    <form id="order-form" action="https://formsubmit.co/contact@legouterfrancais.com" method="POST">
-      <input type="hidden" name="_subject" value="Nouvelle commande — Le Goûter Français">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_captcha" value="false">
-      <input type="hidden" name="_next" value="https://legouterfrancais.com/commande/merci.html">
-      <input type="hidden" name="Résumé de la commande" id="resume-field">
+    <form id="order-form" action="traiter-commande.php" method="POST">
+      <!-- Champ piège anti-spam : un humain ne le voit jamais, un robot le remplit souvent -->
+      <input type="text" name="site_web" id="hp-field" style="position:absolute;left:-9999px;" tabindex="-1" autocomplete="off">
+      <input type="hidden" name="resume" id="resume-field">
+      <input type="hidden" name="mode" id="mode-field" value="pickup">
+      <input type="hidden" name="nombre_cookies" id="count-field">
+      <input type="hidden" name="sous_total" id="subtotal-field">
+      <input type="hidden" name="livraison" id="delivery-field">
+      <input type="hidden" name="tps" id="gst-field">
+      <input type="hidden" name="tvq" id="qst-field">
+      <input type="hidden" name="total" id="total-field">
 
       <div class="layout">
         <div>
@@ -174,25 +179,25 @@ footer{padding:30px 0;text-align:center;font-size:12.5px;color:rgba(31,51,41,0.5
           </div>
           <div class="form-field" id="address-field" style="display:none;">
             <label for="address">Adresse de livraison</label>
-            <textarea id="address" name="Adresse de livraison" placeholder="Numéro, rue, ville, code postal"></textarea>
+            <textarea id="address" name="adresse" placeholder="Numéro, rue, ville, code postal"></textarea>
           </div>
 
           <h2 class="section-title">Tes coordonnées</h2>
           <div class="form-field">
             <label for="name">Prénom et nom</label>
-            <input type="text" id="name" name="Nom" required>
+            <input type="text" id="name" name="nom" required>
           </div>
           <div class="form-field">
             <label for="email">Courriel</label>
-            <input type="email" id="email" name="Courriel" required>
+            <input type="email" id="email" name="courriel" required>
           </div>
           <div class="form-field">
             <label for="phone">Téléphone</label>
-            <input type="tel" id="phone" name="Téléphone" required>
+            <input type="tel" id="phone" name="telephone" required>
           </div>
           <div class="form-field">
             <label for="notes">Un commentaire ? (allergies, créneau souhaité…)</label>
-            <textarea id="notes" name="Commentaire"></textarea>
+            <textarea id="notes" name="commentaire"></textarea>
           </div>
         </div>
 
@@ -359,6 +364,7 @@ document.querySelectorAll(".mode-btn").forEach(btn => {
     document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     mode = btn.dataset.mode;
+    document.getElementById("mode-field").value = mode;
     render();
   });
 });
@@ -381,6 +387,13 @@ document.getElementById("order-form").addEventListener("submit", () => {
   if (count >= 6) lines.push(`(Non taxable : 6 cookies ou plus)`);
   lines.push(`Total : ${fmt(total)}`);
   document.getElementById("resume-field").value = lines.join("\n");
+
+  document.getElementById("count-field").value = count;
+  document.getElementById("subtotal-field").value = fmt(subtotal);
+  document.getElementById("delivery-field").value = mode === "delivery" ? (deliveryFee === 0 ? "Gratuite" : fmt(deliveryFee)) : "";
+  document.getElementById("gst-field").value = fmt(gst);
+  document.getElementById("qst-field").value = fmt(qst);
+  document.getElementById("total-field").value = fmt(total);
 });
 
 render();
