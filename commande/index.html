@@ -326,12 +326,14 @@ function render(){
   const qst = taxBase * QST_RATE;
   document.getElementById("sum-gst").textContent = fmt(gst);
   document.getElementById("sum-qst").textContent = fmt(qst);
-  document.getElementById("tax-lines").style.display = count <= 5 ? "block" : "none";
+  // Les lignes de taxe ne s'affichent que s'il y a vraiment une taxe à payer
+  // (ex. livraison taxable même quand les cookies ne le sont plus à 6+).
+  document.getElementById("tax-lines").style.display = taxBase > 0 ? "block" : "none";
 
   const taxNoteEl = document.getElementById("tax-note");
   if (count >= 6){
     taxNoteEl.style.display = "block";
-    taxNoteEl.textContent = "Non taxable (6 cookies ou plus).";
+    taxNoteEl.textContent = "Cookies non taxables (6 ou plus)" + (deliveryFee > 0 ? " — seule la livraison est taxée." : ".");
   } else {
     taxNoteEl.style.display = "none";
   }
@@ -384,7 +386,7 @@ document.getElementById("order-form").addEventListener("submit", () => {
   if (mode === "delivery") lines.push(`Livraison : ${deliveryFee === 0 ? "Gratuite" : fmt(deliveryFee)}`);
   lines.push(`TPS (5 %) : ${fmt(gst)}`);
   lines.push(`TVQ (9,975 %) : ${fmt(qst)}`);
-  if (count >= 6) lines.push(`(Non taxable : 6 cookies ou plus)`);
+  if (count >= 6) lines.push(`(Cookies non taxables : 6 ou plus${deliveryFee > 0 ? " — seule la livraison est taxée" : ""})`);
   lines.push(`Total : ${fmt(total)}`);
   document.getElementById("resume-field").value = lines.join("\n");
 
@@ -394,6 +396,27 @@ document.getElementById("order-form").addEventListener("submit", () => {
   document.getElementById("gst-field").value = fmt(gst);
   document.getElementById("qst-field").value = fmt(qst);
   document.getElementById("total-field").value = fmt(total);
+
+  // Lignes structurées (saveur|quantité|prix total) pour le reçu HTML détaillé
+  const form = document.getElementById("order-form");
+  form.querySelectorAll(".dyn-field").forEach(el => el.remove());
+  FLAVORS.forEach(f => {
+    if (qty[f.key] <= 0) return;
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.className = "dyn-field";
+    input.name = "articles[]";
+    input.value = `${f.name}|${qty[f.key]}|${fmt(f.price * qty[f.key])}`;
+    form.appendChild(input);
+  });
+  freeChoices.forEach(key => {
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.className = "dyn-field";
+    input.name = "offerts[]";
+    input.value = FLAVORS.find(f => f.key === key).name;
+    form.appendChild(input);
+  });
 });
 
 render();
