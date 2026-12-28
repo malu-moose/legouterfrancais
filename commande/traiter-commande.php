@@ -20,6 +20,8 @@ $noReplyFrom = "no-reply@legouterfrancais.com";
 $logFile = __DIR__ . "/data/commandes.csv";
 $erreursLog = __DIR__ . "/data/erreurs.log";
 $siteUrl = "https://legouterfrancais.com";
+$adressePickup = "225 rue des Pins Est, Québec, G1L 1T1";
+$interacTel = "418 478-5462";
 
 function champ(string $cle): string {
     return trim((string)($_POST[$cle] ?? ""));
@@ -205,6 +207,8 @@ function construireRecuHtml(
     bool $taxesActives,
     string $tpsNumero,
     string $tvqNumero,
+    string $adressePickup,
+    string $interacTel,
     string $siteName,
     string $siteUrl
 ): string {
@@ -267,6 +271,8 @@ function construireRecuHtml(
     }
 
     $annee = date("Y");
+    $adressePickupHtml = e($adressePickup);
+    $interacTelHtml = e($interacTel);
 
     return <<<HTML
 <!DOCTYPE html>
@@ -315,8 +321,9 @@ function construireRecuHtml(
   <tr><td style="padding:28px 40px 8px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F1E6;border:1px solid rgba(201,169,110,0.5);border-radius:12px;">
       <tr><td style="padding:18px 20px;font-family:Arial,Helvetica,sans-serif;font-size:13.5px;color:#1F3329;line-height:1.7;">
-        <strong>Mode :</strong> {$modeTexte}{$blocAdresse}<br><br>
-        <strong>Paiement :</strong> virement Interac à <a href="mailto:contact@legouterfrancais.com" style="color:#7F5F26;">contact@legouterfrancais.com</a>, en indiquant ton nom en message. On confirme ta commande dès réception du paiement.
+        <strong>Cueillette :</strong> {$modeTexte}{$blocAdresse}<br>
+        <strong>Adresse :</strong> {$adressePickupHtml}<br><br>
+        <strong>Paiement :</strong> virement Interac au {$interacTelHtml}, en indiquant ton nom en message. On confirme ta commande dès réception du paiement.
       </td></tr>
     </table>
   </td></tr>
@@ -459,8 +466,9 @@ $sujetClient = "Ta commande chez " . $siteName;
 $corpsClientTexte = "Bonjour " . $nom . ",\n\n"
     . "Merci pour ta commande ! Voici le récapitulatif :\n\n"
     . $resume . "\n\n"
-    . "Mode : " . $modeTexte . "\n\n"
-    . "Paiement : virement Interac à contact@legouterfrancais.com, en indiquant ton nom en message. "
+    . "Cueillette : " . $modeTexte . "\n"
+    . "Adresse : " . $adressePickup . "\n\n"
+    . "Paiement : virement Interac au " . $interacTel . ", en indiquant ton nom en message. "
     . "On confirme ta commande dès réception du paiement.\n\n"
     . "À très vite,\nL'équipe " . $siteName;
 
@@ -481,6 +489,8 @@ $corpsClientHtml = construireRecuHtml(
     $taxesActives,
     $tpsNumero,
     $tvqNumero,
+    $adressePickup,
+    $interacTel,
     $siteName,
     $siteUrl
 );
