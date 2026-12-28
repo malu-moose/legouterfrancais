@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Commander | Le Goûter Français</title>
-<meta name="description" content="Compose ta boîte de cookies Le Goûter Français : choisis tes saveurs, ton mode de cueillette ou de livraison, et envoie ta commande.">
+<meta name="description" content="Compose ta boîte de cookies Le Goûter Français : choisis tes saveurs, ton créneau de cueillette à Limoilou, et envoie ta commande.">
 <meta name="theme-color" content="#1F3329">
 <link rel="canonical" href="https://legouterfrancais.com/commande/">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F3329'/%3E%3Ctext x='32' y='42' font-family='Georgia, serif' font-style='italic' font-size='34' fill='%23C9A96E' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
@@ -106,6 +106,12 @@ h2.section-title{
   cursor:pointer;color:var(--vert-sapin);
 }
 .mode-btn.active{border-color:var(--vert-sapin);background:var(--vert-sapin);color:var(--blanc);}
+.slot-note{font-size:13px;color:var(--vert-sapin-clair);margin:-8px 0 14px;line-height:1.5;}
+.form-field select{
+  width:100%;padding:11px 14px;border-radius:10px;
+  border:1.5px solid rgba(31,51,41,0.15);background:var(--blanc);
+  font-family:'Jost',sans-serif;font-size:14.5px;color:var(--vert-sapin);
+}
 
 .summary-card{
   background:var(--vert-sapin);color:var(--blanc);border-radius:18px;
@@ -160,9 +166,9 @@ footer{padding:30px 0;text-align:center;font-size:12.5px;color:rgba(31,51,41,0.5
       <input type="text" name="site_web" id="hp-field" style="position:absolute;left:-9999px;" tabindex="-1" autocomplete="off">
       <input type="hidden" name="resume" id="resume-field">
       <input type="hidden" name="mode" id="mode-field" value="pickup">
+      <input type="hidden" name="creneau" id="creneau-field">
       <input type="hidden" name="nombre_cookies" id="count-field">
       <input type="hidden" name="sous_total" id="subtotal-field">
-      <input type="hidden" name="livraison" id="delivery-field">
       <input type="hidden" name="tps" id="gst-field">
       <input type="hidden" name="tvq" id="qst-field">
       <input type="hidden" name="total" id="total-field">
@@ -172,14 +178,12 @@ footer{padding:30px 0;text-align:center;font-size:12.5px;color:rgba(31,51,41,0.5
           <h2 class="section-title">Nos 9 saveurs</h2>
           <ul class="flavor-list" id="flavor-list"></ul>
 
-          <h2 class="section-title">Cueillette ou livraison ?</h2>
-          <div class="mode-toggle">
-            <button type="button" class="mode-btn active" data-mode="pickup">Cueillette à Limoilou</button>
-            <button type="button" class="mode-btn" data-mode="delivery">Livraison</button>
-          </div>
-          <div class="form-field" id="address-field" style="display:none;">
-            <label for="address">Adresse de livraison</label>
-            <textarea id="address" name="adresse" placeholder="Numéro, rue, ville, code postal"></textarea>
+          <h2 class="section-title">Créneau de cueillette</h2>
+          <p class="slot-note">Cueillette à Limoilou, les vendredis de 8 h à 21 h et les samedis de 8 h à 16 h, par créneau de 30 minutes. Pour avoir le temps de tout préparer à la main, les commandes doivent nous parvenir avant le mercredi pour une cueillette le vendredi, et avant le jeudi pour une cueillette le samedi.</p>
+          <div class="mode-toggle" id="day-toggle"></div>
+          <div class="form-field">
+            <label for="slot-select">Heure</label>
+            <select id="slot-select" required></select>
           </div>
 
           <h2 class="section-title">Tes coordonnées</h2>
@@ -205,7 +209,6 @@ footer{padding:30px 0;text-align:center;font-size:12.5px;color:rgba(31,51,41,0.5
           <h2 class="section-title">Ta commande</h2>
           <div class="summary-line"><span>Cookies payants</span><span id="sum-count">0</span></div>
           <div class="summary-line"><span>Sous-total</span><span id="sum-subtotal">0,00 $</span></div>
-          <div class="summary-line" id="sum-delivery-line" style="display:none;"><span>Livraison</span><span id="sum-delivery">0,00 $</span></div>
           <div id="free-picker-wrap"></div>
           <div id="tax-lines">
             <div class="summary-line"><span>TPS (5 %)</span><span id="sum-gst">0,00 $</span></div>
@@ -242,8 +245,6 @@ const FLAVORS = [
   { key: "bueno",       name: "Praliné",           price: 6.00, img: "cookie-bueno.webp" },
 ];
 
-const DELIVERY_FEE = 5;
-const FREE_DELIVERY_THRESHOLD = 40;
 const GST_RATE = 0.05;
 const QST_RATE = 0.09975;
 
@@ -253,8 +254,83 @@ let FISCAL = { TAXES_ACTIVES: false, DATE_ACTIVATION_TVQ: null };
 
 const qty = {};
 FLAVORS.forEach(f => qty[f.key] = 0);
-let mode = "pickup";
 let freeChoices = [];
+
+/* ============================================================
+   CRÉNEAUX DE CUEILLETTE
+   Vendredi 8 h–21 h et samedi 8 h–16 h, par 30 minutes. Une commande
+   doit arriver avant le mercredi pour une cueillette le vendredi, et
+   avant le jeudi pour une cueillette le samedi (2 jours de préparation
+   avant le mercredi/jeudi qui précède le jour de cueillette).
+============================================================ */
+const JOURS_CUEILLETTE = {
+  vendredi: { label: "Vendredi", jourSemaine: 5, joursAvantLimite: 2, heureOuverture: 8, heureFermeture: 21 },
+  samedi:   { label: "Samedi",   jourSemaine: 6, joursAvantLimite: 2, heureOuverture: 8, heureFermeture: 16 },
+};
+
+function dateSansHeure(d){
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  return x;
+}
+
+function prochaineDateValide(jourSemaine, joursAvantLimite){
+  const aujourdhui = dateSansHeure(new Date());
+  let d = new Date(aujourdhui);
+  d.setDate(d.getDate() + ((jourSemaine - d.getDay() + 7) % 7));
+  while (true){
+    const limite = new Date(d);
+    limite.setDate(limite.getDate() - joursAvantLimite);
+    if (aujourdhui < limite) return d;
+    d.setDate(d.getDate() + 7);
+  }
+}
+
+function formaterDateJour(d){
+  return d.toLocaleDateString("fr-CA", { day: "numeric", month: "long" });
+}
+
+function genererCreneaux(heureOuverture, heureFermeture){
+  const pad = n => String(n).padStart(2, "0");
+  const creneaux = [];
+  for (let m = heureOuverture * 60; m < heureFermeture * 60; m += 30){
+    const h1 = Math.floor(m / 60), m1 = m % 60;
+    const m2total = m + 30, h2 = Math.floor(m2total / 60), m2 = m2total % 60;
+    creneaux.push(`${pad(h1)} h ${pad(m1)} – ${pad(h2)} h ${pad(m2)}`);
+  }
+  return creneaux;
+}
+
+const optionsCueillette = Object.fromEntries(
+  Object.entries(JOURS_CUEILLETTE).map(([cle, j]) => [cle, {
+    ...j,
+    date: prochaineDateValide(j.jourSemaine, j.joursAvantLimite),
+    creneaux: genererCreneaux(j.heureOuverture, j.heureFermeture),
+  }])
+);
+let jourChoisi = Object.keys(optionsCueillette).sort((a, b) => optionsCueillette[a].date - optionsCueillette[b].date)[0];
+
+const dayToggle = document.getElementById("day-toggle");
+const slotSelect = document.getElementById("slot-select");
+
+function construireCreneauUi(){
+  dayToggle.innerHTML = Object.entries(optionsCueillette).map(([cle, j]) => `
+    <button type="button" class="mode-btn${cle === jourChoisi ? " active" : ""}" data-jour="${cle}">
+      ${j.label} ${formaterDateJour(j.date)}
+    </button>
+  `).join("");
+  dayToggle.querySelectorAll("button[data-jour]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      jourChoisi = btn.dataset.jour;
+      construireCreneauUi();
+    });
+  });
+
+  const j = optionsCueillette[jourChoisi];
+  slotSelect.innerHTML = `<option value="" disabled selected>Choisis une heure</option>` +
+    j.creneaux.map(c => `<option value="${c}">${c}</option>`).join("");
+  render();
+}
 
 const list = document.getElementById("flavor-list");
 FLAVORS.forEach(f => {
@@ -312,52 +388,35 @@ function render(){
     freeWrap.innerHTML = "";
   }
 
-  let deliveryFee = 0;
-  const deliveryLine = document.getElementById("sum-delivery-line");
-  if (mode === "delivery"){
-    deliveryLine.style.display = "flex";
-    deliveryFee = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
-    document.getElementById("sum-delivery").textContent = deliveryFee === 0 ? "Gratuite" : fmt(deliveryFee);
-  } else {
-    deliveryLine.style.display = "none";
-  }
-
   // Règle TPS/TVQ sur les produits de boulangerie : non taxables à partir
   // de 6 unités payées vendues ensemble ; taxables en deçà (1 à 5 cookies).
   // Le cookie offert n'est jamais taxé et ne compte pas dans les 6.
   // Tant que l'entreprise n'est pas inscrite aux taxes (TAXES_ACTIVES=false
   // dans config-fiscal.json), aucune taxe n'est calculée ni affichée.
   const cookiesTaxable = FISCAL.TAXES_ACTIVES && count >= 1 && count <= 5;
-  const taxBase = (cookiesTaxable ? subtotal : 0) + (FISCAL.TAXES_ACTIVES ? deliveryFee : 0);
+  const taxBase = cookiesTaxable ? subtotal : 0;
   const qstActive = FISCAL.TAXES_ACTIVES && FISCAL.DATE_ACTIVATION_TVQ && Date.now() >= FISCAL.DATE_ACTIVATION_TVQ;
   const gst = taxBase * GST_RATE;
   const qst = qstActive ? taxBase * QST_RATE : 0;
   document.getElementById("sum-gst").textContent = fmt(gst);
   document.getElementById("sum-qst").textContent = fmt(qst);
-  // Les lignes de taxe ne s'affichent que s'il y a vraiment une taxe à payer
-  // (ex. livraison taxable même quand les cookies ne le sont plus à 6+).
   document.getElementById("tax-lines").style.display = (gst + qst) > 0 ? "block" : "none";
 
   const taxNoteEl = document.getElementById("tax-note");
   if (FISCAL.TAXES_ACTIVES && count >= 6){
     taxNoteEl.style.display = "block";
-    taxNoteEl.textContent = "Cookies non taxables (6 ou plus)" + (deliveryFee > 0 ? " — seule la livraison est taxée." : ".");
+    taxNoteEl.textContent = "Cookies non taxables (6 ou plus).";
   } else {
     taxNoteEl.style.display = "none";
   }
 
-  const total = subtotal + deliveryFee + gst + qst;
+  const total = subtotal + gst + qst;
   document.getElementById("sum-total").textContent = fmt(total);
 
-  const addressField = document.getElementById("address-field");
-  const addressInput = document.getElementById("address");
-  addressField.style.display = mode === "delivery" ? "block" : "none";
-  addressInput.required = mode === "delivery";
-
   const submitBtn = document.getElementById("submit-btn");
-  submitBtn.disabled = count === 0;
+  submitBtn.disabled = count === 0 || !slotSelect.value;
 
-  return { count, subtotal, deliveryFee, gst, qst, total, freeCount };
+  return { count, subtotal, gst, qst, total, freeCount };
 }
 
 list.addEventListener("click", (e) => {
@@ -369,18 +428,17 @@ list.addEventListener("click", (e) => {
   render();
 });
 
-document.querySelectorAll(".mode-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    mode = btn.dataset.mode;
-    document.getElementById("mode-field").value = mode;
-    render();
-  });
-});
+slotSelect.addEventListener("change", render);
 
-document.getElementById("order-form").addEventListener("submit", () => {
-  const { count, subtotal, deliveryFee, gst, qst, total, freeCount } = render();
+document.getElementById("order-form").addEventListener("submit", (ev) => {
+  if (!slotSelect.value){
+    ev.preventDefault();
+    return;
+  }
+  const { count, subtotal, gst, qst, total, freeCount } = render();
+  const j = optionsCueillette[jourChoisi];
+  const creneauTexte = `${j.label} ${formaterDateJour(j.date)}, ${slotSelect.value}`;
+
   const lines = [];
   FLAVORS.forEach(f => {
     if (qty[f.key] > 0) lines.push(`${f.name} x${qty[f.key]} (${fmt(f.price * qty[f.key])})`);
@@ -389,22 +447,21 @@ document.getElementById("order-form").addEventListener("submit", () => {
     const freeNames = freeChoices.map(key => FLAVORS.find(f => f.key === key).name);
     lines.push(`Offerts (${freeCount}) : ${freeNames.join(", ")}`);
   }
-  lines.push(`Mode : ${mode === "delivery" ? "Livraison" : "Cueillette à Limoilou"}`);
+  lines.push(`Cueillette : ${creneauTexte}`);
   lines.push(`Sous-total : ${fmt(subtotal)}`);
-  if (mode === "delivery") lines.push(`Livraison : ${deliveryFee === 0 ? "Gratuite" : fmt(deliveryFee)}`);
   if (FISCAL.TAXES_ACTIVES){
     if (gst + qst > 0){
       lines.push(`TPS (5 %) : ${fmt(gst)}`);
       lines.push(`TVQ (9,975 %) : ${fmt(qst)}`);
     }
-    if (count >= 6) lines.push(`(Cookies non taxables : 6 ou plus${deliveryFee > 0 ? " — seule la livraison est taxée" : ""})`);
+    if (count >= 6) lines.push(`(Cookies non taxables : 6 ou plus)`);
   }
   lines.push(`Total : ${fmt(total)}`);
   document.getElementById("resume-field").value = lines.join("\n");
 
+  document.getElementById("creneau-field").value = creneauTexte;
   document.getElementById("count-field").value = count;
   document.getElementById("subtotal-field").value = fmt(subtotal);
-  document.getElementById("delivery-field").value = mode === "delivery" ? (deliveryFee === 0 ? "Gratuite" : fmt(deliveryFee)) : "";
   document.getElementById("gst-field").value = fmt(gst);
   document.getElementById("qst-field").value = fmt(qst);
   document.getElementById("total-field").value = fmt(total);
@@ -431,7 +488,7 @@ document.getElementById("order-form").addEventListener("submit", () => {
   });
 });
 
-render();
+construireCreneauUi();
 
 // Charge le réglage fiscal public (non secret) et relance l'affichage une
 // fois connu. Tant qu'il n'est pas chargé, aucune taxe n'est affichée.

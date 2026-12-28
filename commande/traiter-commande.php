@@ -266,7 +266,6 @@ function construireRecuHtml(
             . '</p></td></tr>';
     }
 
-    $creneauMot = (strpos($modeTexte, "Livraison") !== false) ? "livraison" : "cueillette";
     $annee = date("Y");
 
     return <<<HTML
@@ -317,7 +316,7 @@ function construireRecuHtml(
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F1E6;border:1px solid rgba(201,169,110,0.5);border-radius:12px;">
       <tr><td style="padding:18px 20px;font-family:Arial,Helvetica,sans-serif;font-size:13.5px;color:#1F3329;line-height:1.7;">
         <strong>Mode :</strong> {$modeTexte}{$blocAdresse}<br><br>
-        <strong>Paiement :</strong> virement Interac à <a href="mailto:contact@legouterfrancais.com" style="color:#7F5F26;">contact@legouterfrancais.com</a>, en indiquant ton nom en message. On confirme ta commande dès réception du paiement, et on te recontacte pour le créneau de {$creneauMot}.
+        <strong>Paiement :</strong> virement Interac à <a href="mailto:contact@legouterfrancais.com" style="color:#7F5F26;">contact@legouterfrancais.com</a>, en indiquant ton nom en message. On confirme ta commande dès réception du paiement.
       </td></tr>
     </table>
   </td></tr>
@@ -363,13 +362,13 @@ $nom = nettoyerEnTete(champ("nom"));
 $courrielBrut = champ("courriel");
 $courriel = filter_var($courrielBrut, FILTER_VALIDATE_EMAIL);
 $telephone = champ("telephone");
-$adresse = champ("adresse");
+$adresse = ""; // Livraison retirée pour le moment : pas d'adresse collectée.
 $commentaire = champ("commentaire");
-$mode = champ("mode") === "delivery" ? "delivery" : "pickup";
+$creneau = nettoyerEnTete(champ("creneau"));
 $resume = champ("resume");
 $nombreCookies = champ("nombre_cookies");
 $sousTotal = champ("sous_total");
-$livraison = champ("livraison");
+$livraison = ""; // Livraison retirée pour le moment : jamais de frais.
 
 $articlesBruts = tableauChamp("articles");
 $offerts = tableauChamp("offerts");
@@ -381,12 +380,12 @@ foreach ($articlesBruts as $ligne) {
     }
 }
 
-if ($nom === "" || !$courriel || $telephone === "" || $resume === "") {
+if ($nom === "" || !$courriel || $telephone === "" || $resume === "" || $creneau === "") {
     http_response_code(400);
     exit("Il manque des renseignements dans le formulaire. Retourne en arrière et réessaie.");
 }
 
-$modeTexte = $mode === "delivery" ? "Livraison" : "Cueillette à Limoilou";
+$modeTexte = "Cueillette à Limoilou — " . $creneau;
 $dateCommande = date("Y-m-d H:i:s");
 
 // ---------- Réglage fiscal (public, sans secret) ----------
@@ -441,7 +440,6 @@ $corpsProprio = "Nouvelle commande reçue le " . $dateCommande . "\n\n"
     . "Courriel : " . $courriel . "\n"
     . "Téléphone : " . $telephone . "\n"
     . "Mode : " . $modeTexte . "\n"
-    . ($mode === "delivery" ? "Adresse : " . $adresse . "\n" : "")
     . "\n--- Détail de la commande ---\n" . $resume . "\n"
     . ($commentaire !== "" ? "\nCommentaire du client : " . $commentaire . "\n" : "");
 
@@ -461,11 +459,9 @@ $sujetClient = "Ta commande chez " . $siteName;
 $corpsClientTexte = "Bonjour " . $nom . ",\n\n"
     . "Merci pour ta commande ! Voici le récapitulatif :\n\n"
     . $resume . "\n\n"
-    . "Mode : " . $modeTexte . "\n"
-    . ($mode === "delivery" ? "Adresse de livraison : " . $adresse . "\n\n" : "\n")
+    . "Mode : " . $modeTexte . "\n\n"
     . "Paiement : virement Interac à contact@legouterfrancais.com, en indiquant ton nom en message. "
-    . "On confirme ta commande dès réception du paiement, et on te recontacte pour le créneau de "
-    . ($mode === "delivery" ? "livraison" : "cueillette") . ".\n\n"
+    . "On confirme ta commande dès réception du paiement.\n\n"
     . "À très vite,\nL'équipe " . $siteName;
 
 $corpsClientHtml = construireRecuHtml(
