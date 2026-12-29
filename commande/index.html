@@ -126,6 +126,11 @@ h2.section-title{
   border-top:1px solid rgba(255,255,255,0.2);
 }
 .summary-note{font-size:12.5px;opacity:0.75;margin-top:10px;}
+#cart-items{margin-bottom:10px;}
+#cart-items:empty{display:none;}
+.cart-item{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;margin-bottom:6px;opacity:0.9;}
+.cart-item .cart-item-name{flex:1 1 auto;min-width:0;}
+.cart-item .cart-item-qty{opacity:0.7;}
 .summary-warning{
   background:rgba(194,71,59,0.2);border:1px solid rgba(194,71,59,0.5);
   border-radius:10px;padding:10px 12px;font-size:12.5px;margin-top:14px;
@@ -215,7 +220,7 @@ footer{padding:30px 0;text-align:center;font-size:12.5px;color:rgba(31,51,41,0.5
 
         <aside class="summary-card">
           <h2 class="section-title">Ta commande</h2>
-          <div class="summary-line"><span>Cookies payants</span><span id="sum-count">0</span></div>
+          <div id="cart-items"></div>
           <div class="summary-line"><span>Sous-total</span><span id="sum-subtotal">0,00 $</span></div>
           <div id="free-picker-wrap"></div>
           <div id="tax-lines">
@@ -379,7 +384,16 @@ function render(){
     document.getElementById("qty-" + f.key).textContent = qty[f.key];
   });
 
-  document.getElementById("sum-count").textContent = count;
+  const cartItemsEl = document.getElementById("cart-items");
+  cartItemsEl.innerHTML = FLAVORS
+    .filter(f => qty[f.key] > 0)
+    .map(f => `
+      <div class="cart-item">
+        <span class="cart-item-name">${f.name} <span class="cart-item-qty">× ${qty[f.key]}</span></span>
+        <span>${fmt(f.price * qty[f.key])}</span>
+      </div>
+    `).join("");
+
   document.getElementById("sum-subtotal").textContent = fmt(subtotal);
 
   const warningEl = document.getElementById("sum-warning");
