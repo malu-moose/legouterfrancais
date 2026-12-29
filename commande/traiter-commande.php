@@ -359,6 +359,14 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") !== "POST") {
     exit("Méthode non autorisée.");
 }
 
+// Les commandes n'ouvrent que le 1er janvier 2027 à 10 h — même garde-fou
+// que côté client (bouton désactivé), au cas où quelqu'un contournerait le JS.
+$ouvertureCommandes = new DateTime("2027-01-01 10:00:00", new DateTimeZone("America/Toronto"));
+if (new DateTime("now", new DateTimeZone("America/Toronto")) < $ouvertureCommandes) {
+    http_response_code(403);
+    exit("Les commandes ouvrent le vendredi 1er janvier à 10 h.");
+}
+
 // Piège anti-spam : un humain ne remplit jamais ce champ caché.
 if (champ("site_web") !== "") {
     header("Location: merci.html");

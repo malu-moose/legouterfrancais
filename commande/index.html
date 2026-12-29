@@ -180,7 +180,10 @@ footer{padding:30px 0;text-align:center;font-size:12.5px;color:rgba(31,51,41,0.5
 
           <h2 class="section-title">Créneau de cueillette</h2>
           <p class="slot-note">Cueillette à Limoilou, les vendredis de 8 h à 21 h et les samedis de 8 h à 16 h, par créneau de 30 minutes. Pour avoir le temps de tout préparer à la main, les commandes doivent nous parvenir avant le mercredi pour une cueillette le vendredi, et avant le jeudi pour une cueillette le samedi.</p>
-          <div class="mode-toggle" id="day-toggle"></div>
+          <div class="form-field">
+            <label for="date-select">Date</label>
+            <select id="date-select" required></select>
+          </div>
           <div class="form-field">
             <label for="slot-select">Heure</label>
             <select id="slot-select" required></select>
@@ -218,6 +221,7 @@ footer{padding:30px 0;text-align:center;font-size:12.5px;color:rgba(31,51,41,0.5
           <div class="summary-line total"><span>Total</span><span id="sum-total">0,00 $</span></div>
           <div class="summary-warning" id="sum-warning" style="display:none;"></div>
           <p class="summary-note">Paiement par virement Interac à la confirmation de ta commande par courriel.</p>
+          <p class="summary-note" id="launch-note" style="display:none;">Les commandes ouvrent le vendredi 1er janvier à 10 h.</p>
           <button type="submit" class="btn" id="submit-btn" disabled>Envoyer ma commande</button>
         </aside>
       </div>
@@ -245,6 +249,7 @@ const FLAVORS = [
   { key: "bueno",       name: "Praliné",           price: 6.00, img: "cookie-bueno.webp" },
 ];
 
+const LAUNCH_AT = new Date("2027-01-01T10:00:00-05:00").getTime();
 const GST_RATE = 0.05;
 const QST_RATE = 0.09975;
 
@@ -274,16 +279,28 @@ function dateSansHeure(d){
   return x;
 }
 
-function prochaineDateValide(jourSemaine, joursAvantLimite){
+const FENETRE_JOURS = 30;
+
+function toutesLesDatesValides(){
   const aujourdhui = dateSansHeure(new Date());
-  let d = new Date(aujourdhui);
-  d.setDate(d.getDate() + ((jourSemaine - d.getDay() + 7) % 7));
-  while (true){
-    const limite = new Date(d);
-    limite.setDate(limite.getDate() - joursAvantLimite);
-    if (aujourdhui < limite) return d;
-    d.setDate(d.getDate() + 7);
-  }
+  const finFenetre = new Date(aujourdhui);
+  finFenetre.setDate(finFenetre.getDate() + FENETRE_JOURS);
+
+  const dates = [];
+  Object.entries(JOURS_CUEILLETTE).forEach(([cle, j]) => {
+    let d = new Date(aujourdhui);
+    d.setDate(d.getDate() + ((j.jourSemaine - d.getDay() + 7) % 7));
+    while (d <= finFenetre){
+      const limite = new Date(d);
+      limite.setDate(limite.getDate() - j.joursAvantLimite);
+      if (aujourdhui < limite){
+        dates.push({ cle, ...j, date: new Date(d) });
+      }
+      d.setDate(d.getDate() + 7);
+    }
+  });
+  dates.sort((a, b) => a.date - b.date);
+  return dates;
 }
 
 function formaterDateJour(d){
@@ -301,36 +318,32 @@ function genererCreneaux(heureOuverture, heureFermeture){
   return creneaux;
 }
 
-const optionsCueillette = Object.fromEntries(
-  Object.entries(JOURS_CUEILLETTE).map(([cle, j]) => [cle, {
-    ...j,
-    date: prochaineDateValide(j.jourSemaine, j.joursAvantLimite),
-    creneaux: genererCreneaux(j.heureOuverture, j.heureFermeture),
-  }])
-);
-let jourChoisi = Object.keys(optionsCueillette).sort((a, b) => optionsCueillette[a].date - optionsCueillette[b].date)[0];
+const datesValides = toutesLesDatesValides();
 
-const dayToggle = document.getElementById("day-toggle");
+const dateSelect = document.getElementById("date-select");
 const slotSelect = document.getElementById("slot-select");
 
 function construireCreneauUi(){
-  dayToggle.innerHTML = Object.entries(optionsCueillette).map(([cle, j]) => `
-    <button type="button" class="mode-btn${cle === jourChoisi ? " active" : ""}" data-jour="${cle}">
-      ${j.label} ${formaterDateJour(j.date)}
-    </button>
+  dateSelect.innerHTML = datesValides.map((j, i) => `
+    <option value="${i}">${j.label} ${formaterDateJour(j.date)}</option>
   `).join("");
-  dayToggle.querySelectorAll("button[data-jour]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      jourChoisi = btn.dataset.jour;
-      construireCreneauUi();
-    });
-  });
+  construireSlots();
+}
 
-  const j = optionsCueillette[jourChoisi];
+function construireSlots(){
+  const j = datesValides[Number(dateSelect.value)];
+  if (!j){
+    slotSelect.innerHTML = `<option value="" disabled selected>Aucune date disponible</option>`;
+    render();
+    return;
+  }
+  const creneaux = genererCreneaux(j.heureOuverture, j.heureFermeture);
   slotSelect.innerHTML = `<option value="" disabled selected>Choisis une heure</option>` +
-    j.creneaux.map(c => `<option value="${c}">${c}</option>`).join("");
+    creneaux.map(c => `<option value="${c}">${c}</option>`).join("");
   render();
 }
+
+dateSelect.addEventListener("change", construireSlots);
 
 const list = document.getElementById("flavor-list");
 FLAVORS.forEach(f => {
@@ -413,8 +426,15 @@ function render(){
   const total = subtotal + gst + qst;
   document.getElementById("sum-total").textContent = fmt(total);
 
+  const commandesOuvertes = Date.now() >= LAUNCH_AT;
+  document.getElementById("launch-note").style.display = commandesOuvertes ? "none" : "block";
+
+  const coordonneesCompletes = document.getElementById("name").value.trim() !== ""
+    && document.getElementById("email").value.trim() !== ""
+    && document.getElementById("phone").value.trim() !== "";
+
   const submitBtn = document.getElementById("submit-btn");
-  submitBtn.disabled = count === 0 || !slotSelect.value;
+  submitBtn.disabled = !commandesOuvertes || count === 0 || !slotSelect.value || !coordonneesCompletes;
 
   return { count, subtotal, gst, qst, total, freeCount };
 }
@@ -429,14 +449,17 @@ list.addEventListener("click", (e) => {
 });
 
 slotSelect.addEventListener("change", render);
+["name", "email", "phone"].forEach(id => {
+  document.getElementById(id).addEventListener("input", render);
+});
 
 document.getElementById("order-form").addEventListener("submit", (ev) => {
-  if (!slotSelect.value){
+  if (!slotSelect.value || Date.now() < LAUNCH_AT){
     ev.preventDefault();
     return;
   }
   const { count, subtotal, gst, qst, total, freeCount } = render();
-  const j = optionsCueillette[jourChoisi];
+  const j = datesValides[Number(dateSelect.value)];
   const creneauTexte = `${j.label} ${formaterDateJour(j.date)}, ${slotSelect.value}`;
 
   const lines = [];
