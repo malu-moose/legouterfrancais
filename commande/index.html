@@ -89,6 +89,8 @@ h2.section-title{
 
 .form-field{margin-bottom:16px;}
 .form-field label{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px;}
+.required-mark{color:var(--rouge);}
+.required-note{font-size:12.5px;color:var(--vert-sapin-clair);margin:-6px 0 20px;}
 .form-field input[type="text"],
 .form-field input[type="email"],
 .form-field input[type="tel"],
@@ -161,6 +163,8 @@ footer{padding:30px 0;text-align:center;font-size:12.5px;color:rgba(31,51,41,0.5
     <h1>Compose ta boîte</h1>
     <p class="lede">Choisis tes cookies comme tu veux. Pour chaque tranche de 6 cookies achetés, on ajoute un cookie offert au choix.</p>
 
+    <p class="required-note">Les champs marqués d'une <span class="required-mark">*</span> sont obligatoires.</p>
+
     <form id="order-form" action="traiter-commande.php" method="POST">
       <!-- Champ piège anti-spam : un humain ne le voit jamais, un robot le remplit souvent -->
       <input type="text" name="site_web" id="hp-field" style="position:absolute;left:-9999px;" tabindex="-1" autocomplete="off">
@@ -181,25 +185,26 @@ footer{padding:30px 0;text-align:center;font-size:12.5px;color:rgba(31,51,41,0.5
           <h2 class="section-title">Créneau de cueillette</h2>
           <p class="slot-note">Cueillette à Limoilou, les vendredis de 8 h à 21 h et les samedis de 8 h à 16 h, par créneau de 30 minutes. Pour avoir le temps de tout préparer à la main, les commandes doivent nous parvenir avant le mercredi pour une cueillette le vendredi, et avant le jeudi pour une cueillette le samedi.</p>
           <div class="form-field">
-            <label for="date-select">Date</label>
+            <label for="date-select">Date <span class="required-mark">*</span></label>
             <select id="date-select" required></select>
           </div>
           <div class="form-field">
-            <label for="slot-select">Heure</label>
+            <label for="slot-select">Heure <span class="required-mark">*</span></label>
             <select id="slot-select" required></select>
           </div>
 
           <h2 class="section-title">Tes coordonnées</h2>
           <div class="form-field">
-            <label for="name">Prénom et nom</label>
+            <label for="name">Prénom et nom <span class="required-mark">*</span></label>
             <input type="text" id="name" name="nom" required>
           </div>
           <div class="form-field">
-            <label for="email">Courriel</label>
+            <label for="email">Courriel <span class="required-mark">*</span></label>
             <input type="email" id="email" name="courriel" required>
+            <p class="required-note" id="email-error" style="display:none;color:var(--rouge);margin:6px 0 0;">Format de courriel invalide.</p>
           </div>
           <div class="form-field">
-            <label for="phone">Téléphone</label>
+            <label for="phone">Téléphone <span class="required-mark">*</span></label>
             <input type="tel" id="phone" name="telephone" required>
           </div>
           <div class="form-field">
@@ -429,8 +434,12 @@ function render(){
   const commandesOuvertes = Date.now() >= LAUNCH_AT;
   document.getElementById("launch-note").style.display = commandesOuvertes ? "none" : "block";
 
+  const emailValeur = document.getElementById("email").value.trim();
+  const emailValide = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValeur);
+  document.getElementById("email-error").style.display = (emailValeur !== "" && !emailValide) ? "block" : "none";
+
   const coordonneesCompletes = document.getElementById("name").value.trim() !== ""
-    && document.getElementById("email").value.trim() !== ""
+    && emailValeur !== "" && emailValide
     && document.getElementById("phone").value.trim() !== "";
 
   const submitBtn = document.getElementById("submit-btn");
