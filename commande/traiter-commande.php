@@ -419,7 +419,10 @@ if (file_exists($logFile)) {
         $nombreCommandesExistantes = max(0, count($lignesExistantes) - 1); // moins la ligne d'en-tête
     }
 }
-$numeroCommande = sprintf("GF-%04d", $nombreCommandesExistantes + 1);
+// Décalage pour tenir compte de commandes déjà passées hors du site
+// (ex. en personne, par message). À remettre à 0 une fois rattrapé.
+$decalageNumeroCommande = 4;
+$numeroCommande = sprintf("GF-%04d", $nombreCommandesExistantes + 1 + $decalageNumeroCommande);
 
 // ---------- Réglage fiscal (public, sans secret) ----------
 $configFiscalPath = __DIR__ . "/config-fiscal.json";
