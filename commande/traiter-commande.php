@@ -192,6 +192,7 @@ function envoyerCommandeVersSheet(string $url, string $jeton, array $donnees, st
  */
 function construireRecuHtml(
     string $prenomClient,
+    string $numeroCommande,
     array $articles,
     array $offerts,
     string $modeTexte,
@@ -271,6 +272,7 @@ function construireRecuHtml(
     }
 
     $annee = date("Y");
+    $numeroCommandeHtml = e($numeroCommande);
     $adressePickupHtml = e($adressePickup);
     $interacTelHtml = e($interacTel);
 
@@ -298,7 +300,8 @@ function construireRecuHtml(
 
   <tr><td style="padding:36px 40px 8px;">
     <p style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#1F3329;margin:0 0 4px;">Bonjour {$prenomClient},</p>
-    <p style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#2C4A3B;margin:0 0 20px;line-height:1.6;">Merci pour ta commande ! Voici ton reçu.</p>
+    <p style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#2C4A3B;margin:0 0 6px;line-height:1.6;">Merci pour ta commande ! Voici ton reçu.</p>
+    <p style="font-family:Arial,Helvetica,sans-serif;font-size:12.5px;color:#7F5F26;font-weight:bold;margin:0 0 20px;">N° de commande : {$numeroCommandeHtml}</p>
   </td></tr>
 
   <tr><td style="padding:0 40px;">
@@ -403,6 +406,21 @@ if ($nom === "" || !$courriel || $telephone === "" || $resume === "" || $creneau
 $modeTexte = "Cueillette à Limoilou — " . $creneau;
 $dateCommande = date("Y-m-d H:i:s");
 
+// ---------- Numéro de commande (séquentiel, basé sur le nombre de lignes
+// déjà dans le CSV) — utilisé dans le CSV, le courriel client et la feuille. ----------
+$dossierData = __DIR__ . "/data";
+if (!is_dir($dossierData)) {
+    @mkdir($dossierData, 0755, true);
+}
+$nombreCommandesExistantes = 0;
+if (file_exists($logFile)) {
+    $lignesExistantes = @file($logFile, FILE_SKIP_EMPTY_LINES);
+    if ($lignesExistantes !== false) {
+        $nombreCommandesExistantes = max(0, count($lignesExistantes) - 1); // moins la ligne d'en-tête
+    }
+}
+$numeroCommande = sprintf("GF-%04d", $nombreCommandesExistantes + 1);
+
 // ---------- Réglage fiscal (public, sans secret) ----------
 $configFiscalPath = __DIR__ . "/config-fiscal.json";
 $configFiscal = [];
@@ -449,8 +467,9 @@ $cookiesNonTaxables = $taxesActives && $nbPayes >= 6;
 $afficherTaxes = ($gstFloat + $qstFloat) > 0.001;
 
 // ---------- 1) Notification à la boulangerie (texte brut, pour un coup d'œil rapide) ----------
-$sujetProprio = "Nouvelle commande — " . $nom;
+$sujetProprio = "Nouvelle commande " . $numeroCommande . " — " . $nom;
 $corpsProprio = "Nouvelle commande reçue le " . $dateCommande . "\n\n"
+    . "N° commande : " . $numeroCommande . "\n"
     . "Client : " . $nom . "\n"
     . "Courriel : " . $courriel . "\n"
     . "Téléphone : " . $telephone . "\n"
@@ -469,10 +488,11 @@ if (!$succesMailProprio) {
 }
 
 // ---------- 2) Reçu automatique au client (HTML soigné + repli texte) ----------
-$sujetClient = "Ta commande chez " . $siteName;
+$sujetClient = "Ta commande " . $numeroCommande . " chez " . $siteName;
 
 $corpsClientTexte = "Bonjour " . $nom . ",\n\n"
     . "Merci pour ta commande ! Voici le récapitulatif :\n\n"
+    . "N° de commande : " . $numeroCommande . "\n\n"
     . $resume . "\n\n"
     . "Cueillette : " . $modeTexte . "\n"
     . "Adresse : " . $adressePickup . "\n\n"
@@ -482,6 +502,7 @@ $corpsClientTexte = "Bonjour " . $nom . ",\n\n"
 
 $corpsClientHtml = construireRecuHtml(
     e($nom),
+    $numeroCommande,
     $articles,
     $offerts,
     $modeTexte,
@@ -516,23 +537,18 @@ if (!$succesMailClient) {
 }
 
 // ---------- 3) Journal des commandes (CSV, dossier protégé par .htaccess) ----------
-// Format inchangé : mêmes colonnes qu'avant l'ajout de Google Sheets.
-$dossierData = __DIR__ . "/data";
-if (!is_dir($dossierData)) {
-    @mkdir($dossierData, 0755, true);
-}
 $nouveauFichier = !file_exists($logFile);
 $fh = @fopen($logFile, "a");
 if ($fh) {
     if ($nouveauFichier) {
         fputcsv($fh, [
-            "Date", "Nom", "Courriel", "Téléphone", "Mode", "Adresse",
+            "Date", "N° commande", "Nom", "Courriel", "Téléphone", "Mode", "Adresse",
             "Nombre de cookies", "Sous-total", "Livraison", "TPS", "TVQ", "Total",
             "Commentaire", "Détail",
         ], ";");
     }
     fputcsv($fh, [
-        $dateCommande, $nom, $courriel, $telephone, $modeTexte, $adresse,
+        $dateCommande, $numeroCommande, $nom, $courriel, $telephone, $modeTexte, $adresse,
         $nombreCookies, $sousTotal, $livraison, $tps, $tvq, $total,
         $commentaire, $resume,
     ], ";");
@@ -544,8 +560,6 @@ $configSecretPath = dirname(__DIR__, 2) . "/lgf-config.php";
 $configSecret = is_file($configSecretPath) ? (include $configSecretPath) : [];
 $sheetWebhookUrl = is_array($configSecret) ? (string)($configSecret["sheet_webhook_url"] ?? "") : "";
 $sheetToken = is_array($configSecret) ? (string)($configSecret["sheet_token"] ?? "") : "";
-
-$numeroCommande = "GF-" . date("ymdHis") . "-" . strtoupper(bin2hex(random_bytes(2)));
 
 envoyerCommandeVersSheet($sheetWebhookUrl, $sheetToken, [
     "date" => $dateCommande,
