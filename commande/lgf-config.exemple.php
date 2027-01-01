@@ -18,4 +18,9 @@ return [
     // du script Apps Script. Génère-le par exemple avec :
     //   openssl rand -hex 32
     "sheet_token" => "colle-ici-un-jeton-secret-long-et-aleatoire",
+
+    // Mot de passe pour confirmer-paiement.php (l'outil qui envoie le
+    // courriel de confirmation de paiement). Choisis-en un que toi seul
+    // connais — pas besoin d'un format particulier.
+    "admin_password" => "change-moi",
 ];
