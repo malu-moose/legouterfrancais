@@ -1,5 +1,4 @@
 User-agent: *
-Disallow: /apercu/
-Disallow: /test/
+Disallow:
 
 Sitemap: https://legouterfrancais.com/sitemap.xml
