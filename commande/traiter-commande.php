@@ -21,7 +21,7 @@ $logFile = __DIR__ . "/data/commandes.csv";
 $erreursLog = __DIR__ . "/data/erreurs.log";
 $siteUrl = "https://legouterfrancais.com";
 $adressePickup = "225 rue des Pins Est, Québec, G1L 1T1";
-$interacTel = "418 478-5462";
+$interacDestinataire = "contact@legouterfrancais.com";
 
 require __DIR__ . "/fonctions-communes.php";
 
@@ -119,7 +119,7 @@ function construireRecuHtml(
     string $tpsNumero,
     string $tvqNumero,
     string $adressePickup,
-    string $interacTel,
+    string $interacDestinataire,
     string $siteName,
     string $siteUrl
 ): string {
@@ -184,7 +184,7 @@ function construireRecuHtml(
     $annee = date("Y");
     $numeroCommandeHtml = e($numeroCommande);
     $adressePickupHtml = e($adressePickup);
-    $interacTelHtml = e($interacTel);
+    $interacDestinataireHtml = e($interacDestinataire);
 
     return <<<HTML
 <!DOCTYPE html>
@@ -236,7 +236,7 @@ function construireRecuHtml(
       <tr><td style="padding:18px 20px;font-family:Arial,Helvetica,sans-serif;font-size:13.5px;color:#1F3329;line-height:1.7;">
         <strong>Cueillette :</strong> {$modeTexte}{$blocAdresse}<br>
         <strong>Adresse :</strong> {$adressePickupHtml}<br><br>
-        <strong>Paiement :</strong> virement Interac au {$interacTelHtml}, en indiquant ton nom en message. On confirme ta commande dès réception du paiement.
+        <strong>Paiement :</strong> virement Interac à {$interacDestinataireHtml}, en indiquant ton nom en message. On confirme ta commande dès réception du paiement.
       </td></tr>
     </table>
   </td></tr>
@@ -329,9 +329,11 @@ if (file_exists($logFile)) {
         $nombreCommandesExistantes = max(0, count($lignesExistantes) - 1); // moins la ligne d'en-tête
     }
 }
-// Décalage pour tenir compte de commandes déjà passées hors du site
-// (ex. en personne, par message). À remettre à 0 une fois rattrapé.
-$decalageNumeroCommande = 4;
+// Décalage pour caler le numéro de la prochaine commande. À ajuster ici
+// chaque fois qu'on doit recaler manuellement (ex. après avoir archivé un
+// commandes.csv pollué par des commandes de test : ce fichier repart de
+// zéro, donc le décalage doit reprendre où on s'était arrêté).
+$decalageNumeroCommande = 74;
 $numeroCommande = sprintf("GF-%04d", $nombreCommandesExistantes + 1 + $decalageNumeroCommande);
 
 // ---------- Réglage fiscal (public, sans secret) ----------
@@ -409,7 +411,7 @@ $corpsClientTexte = "Bonjour " . $nom . ",\n\n"
     . $resume . "\n\n"
     . "Cueillette : " . $modeTexte . "\n"
     . "Adresse : " . $adressePickup . "\n\n"
-    . "Paiement : virement Interac au " . $interacTel . ", en indiquant ton nom en message. "
+    . "Paiement : virement Interac à " . $interacDestinataire . ", en indiquant ton nom en message. "
     . "On confirme ta commande dès réception du paiement.\n\n"
     . "À très vite,\nL'équipe " . $siteName;
 
@@ -432,7 +434,7 @@ $corpsClientHtml = construireRecuHtml(
     $tpsNumero,
     $tvqNumero,
     $adressePickup,
-    $interacTel,
+    $interacDestinataire,
     $siteName,
     $siteUrl
 );
