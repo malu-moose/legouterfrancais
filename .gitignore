@@ -1,4 +1,6 @@
 commande/data/commandes.csv
+commande/data/commandes-tests-archivees.csv
 commande/data/erreurs.log
+commande/data/commandes/*.json
 lgf-config.php
 commande/lgf-config.php

@@ -49,6 +49,7 @@ function enregistrerCommande(string $dossier, string $numero, array $donnees): v
 }
 
 function page(string $titre, string $contenu): void {
+    header("Content-Type: text/html; charset=UTF-8");
     echo "<!DOCTYPE html><html lang=\"fr-CA\"><head><meta charset=\"UTF-8\">"
         . "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
         . "<meta name=\"robots\" content=\"noindex, nofollow\">"
@@ -90,6 +91,7 @@ if ($methode !== "POST") {
 }
 
 if ($motDePasseAttendu === "" || !hash_equals($motDePasseAttendu, (string)($_POST["mot_de_passe"] ?? ""))) {
+    journaliserErreur($erreursLog, "Tentative de mot de passe incorrecte sur confirmer-paiement.php depuis " . ($_SERVER["REMOTE_ADDR"] ?? "IP inconnue") . ".");
     page("Mot de passe incorrect", "<h1>Mot de passe incorrect</h1><p><a href=\"confirmer-paiement.php\">&larr; Réessayer</a></p>");
     exit;
 }
@@ -130,6 +132,8 @@ $corpsTexte = "Bonjour " . $nom . ",\n\n"
     . "À très vite,\nL'équipe " . $siteName;
 
 $annee = date("Y");
+$nomHtml = e($nom);
+$numeroHtml = e($numero);
 $modeHtml = $mode !== "" ? '<p style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1F3329;margin:0 0 16px;"><strong>Cueillette :</strong> ' . e($mode) . '</p>' : "";
 
 $corpsHtml = <<<HTML
@@ -149,8 +153,8 @@ $corpsHtml = <<<HTML
     </tr></table>
   </td></tr>
   <tr><td style="padding:36px 40px;">
-    <p style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#1F3329;margin:0 0 4px;">Bonjour {$nom},</p>
-    <p style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#2C4A3B;margin:0 0 20px;line-height:1.6;">On a bien reçu ton virement Interac pour la commande <strong>{$numero}</strong>. Elle est confirmée !</p>
+    <p style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#1F3329;margin:0 0 4px;">Bonjour {$nomHtml},</p>
+    <p style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#2C4A3B;margin:0 0 20px;line-height:1.6;">On a bien reçu ton virement Interac pour la commande <strong>{$numeroHtml}</strong>. Elle est confirmée !</p>
     {$modeHtml}
     <p style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1F3329;margin:0 0 24px;"><strong>Adresse de cueillette :</strong> {$adressePickup}</p>
     <p style="font-family:Arial,Helvetica,sans-serif;font-size:13.5px;color:#2C4A3B;margin:0;line-height:1.6;">À très vite,<br><span style="font-family:Georgia,'Times New Roman',serif;font-style:italic;">L'équipe {$siteName}</span></p>
