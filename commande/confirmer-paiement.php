@@ -6,10 +6,8 @@ declare(strict_types=1);
  * confirmation de paiement à un client une fois son virement Interac reçu.
  *
  * Utilisation : ouvrir cette page dans un navigateur, entrer le mot de passe
- * admin et le numéro de commande (ex. GF-0005). Si la commande a été passée
- * après la mise en place de ce système, le nom et le courriel du client sont
- * retrouvés automatiquement ; sinon (commandes plus anciennes), les saisir
- * à la main.
+ * admin et le numéro de commande (ex. GF-0005). Le nom et le courriel du
+ * client sont retrouvés automatiquement depuis la fiche de commande.
  */
 
 require __DIR__ . "/fonctions-communes.php";
@@ -80,10 +78,6 @@ if ($methode !== "POST") {
           <input type=\"password\" id=\"mdp\" name=\"mot_de_passe\" required autofocus>
           <label for=\"numero\">Numéro de commande</label>
           <input type=\"text\" id=\"numero\" name=\"numero\" placeholder=\"GF-0005\" required>
-          <label for=\"nom\">Prénom du client (si commande ancienne)</label>
-          <input type=\"text\" id=\"nom\" name=\"nom\">
-          <label for=\"courriel\">Courriel du client (si commande ancienne)</label>
-          <input type=\"email\" id=\"courriel\" name=\"courriel\">
           <button type=\"submit\">Envoyer la confirmation</button>
         </form>
     ");
@@ -97,8 +91,6 @@ if ($motDePasseAttendu === "" || !hash_equals($motDePasseAttendu, (string)($_POS
 }
 
 $numero = trim((string)($_POST["numero"] ?? ""));
-$nomManuel = trim((string)($_POST["nom"] ?? ""));
-$courrielManuel = trim((string)($_POST["courriel"] ?? ""));
 
 if ($numero === "") {
     page("Numéro manquant", "<h1>Indique un numéro de commande</h1><p><a href=\"confirmer-paiement.php\">&larr; Réessayer</a></p>");
@@ -107,14 +99,14 @@ if ($numero === "") {
 
 $commande = trouverCommande($dossierCommandes, $numero);
 
-$nom = $commande["nom"] ?? $nomManuel;
-$courrielBrut = $commande["courriel"] ?? $courrielManuel;
+$nom = (string)($commande["nom"] ?? "");
+$courrielBrut = $commande["courriel"] ?? "";
 $courriel = filter_var($courrielBrut, FILTER_VALIDATE_EMAIL);
 $mode = $commande["mode"] ?? "";
 
-if ($nom === "" || !$courriel) {
-    page("Client introuvable", "
-        <div class=\"msg err\">Commande <strong>" . e($numero) . "</strong> introuvable dans l'historique. Indique le prénom et le courriel du client pour cette commande plus ancienne.</div>
+if ($commande === null || $nom === "" || !$courriel) {
+    page("Commande introuvable", "
+        <div class=\"msg err\">Commande <strong>" . e($numero) . "</strong> introuvable. Vérifie le numéro (ex. GF-0006).</div>
         <p><a href=\"confirmer-paiement.php\">&larr; Réessayer</a></p>
     ");
     exit;
