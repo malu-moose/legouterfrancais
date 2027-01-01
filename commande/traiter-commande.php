@@ -333,7 +333,7 @@ if (file_exists($logFile)) {
 // chaque fois qu'on doit recaler manuellement (ex. après avoir archivé un
 // commandes.csv pollué par des commandes de test : ce fichier repart de
 // zéro, donc le décalage doit reprendre où on s'était arrêté).
-$decalageNumeroCommande = 74;
+$decalageNumeroCommande = 4;
 $numeroCommande = sprintf("GF-%04d", $nombreCommandesExistantes + 1 + $decalageNumeroCommande);
 
 // ---------- Réglage fiscal (public, sans secret) ----------
